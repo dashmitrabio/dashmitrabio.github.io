@@ -359,6 +359,8 @@ kbd{font:inherit;font-size:11px;padding:0 4px;border:1px solid var(--line);borde
 .kt-chips{display:flex;gap:6px;flex-wrap:wrap}
 .kt-chip{font-family:var(--mono,monospace);font-size:12px;padding:2px 8px;border-radius:5px;background:var(--good-bg);color:var(--good-ink)}
 .kt-chip.wait{background:var(--warn-bg);color:var(--warn-ink)} .kt-chip.no{background:var(--crit-bg);color:var(--crit-ink);text-decoration:line-through}
+#tbl-bulk .lama{color:var(--warn-ink);font-weight:600}
+.err.warn{background:var(--warn-bg);color:var(--warn-ink)}
 .flabel{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
 .pick-list{display:flex;flex-wrap:wrap;gap:8px}
 .pick{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px;cursor:pointer;background:var(--surface)}
@@ -637,6 +639,7 @@ tr.mng-row>td{background:var(--surface-2,transparent)}
             <div class="field"><label for="b-jenis">Jenis biomassa</label><select id="b-jenis"><option value="CS">Cangkang sawit (CS)</option><option value="WC">Wood chip (WC)</option><option value="SD">Serbuk kayu (SD)</option><option value="PTK">PTK</option><option value="Lain">Lainnya</option></select></div>
             <p class="hint">Ketik langsung di tabel, tekan <kbd>Enter</kbd> untuk turun ke hari berikutnya. Desimal boleh pakai koma atau titik (45,5 = 45.5). Bisa juga salin satu kolom angka dari Excel lalu tempel di kolom MT. Kosongkan MT untuk menghapus laporan online.</p>
           </div>
+          <div class="notice warn" id="b-legacy" hidden style="margin-bottom:10px">Ini laporan lama yang tersimpan <strong>tanpa nomor kontrak</strong> (hanya bisa dilihat). Pilih nomor kontrak di atas lalu isi ulang tanggal yang sama — laporan lama untuk tanggal itu otomatis diganti, tidak terhitung dua kali.</div>
           <div class="tbl-wrap"><table id="tbl-bulk"></table></div>
           <div class="err" id="b-err" hidden></div>
           <div class="bulk-bar" id="b-bar"><span id="b-status" class="hint">Belum ada perubahan</span><span class="row"><button class="btn ghost sm" type="button" id="b-cancel" disabled>Batalkan</button><button class="btn" type="button" id="b-save" disabled>Simpan perubahan</button></span></div>
@@ -757,7 +760,7 @@ tr.mng-row>td{background:var(--surface-2,transparent)}
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=202611261010"></script>
-<script src="app.js?v=202611261010"></script>
+<script src="config.js?v=202611301416"></script>
+<script src="app.js?v=202611301416"></script>
 </body>
 </html>

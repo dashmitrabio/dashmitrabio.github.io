@@ -541,10 +541,10 @@ const fmtID=n=>n==null||isNaN(n)?'':new Intl.NumberFormat('id-ID',{maximumFracti
 const fmtIn=v=>v==null||v===''?'':String(Math.round(+v*1000)/1000).replace('.',',');
 function bulkPartner(){ const pl=$('#f-plant').value, pa=partnerName(); if(!pa||$('#f-partner').value==='__new') return null;
   if(isMgr()) return S.pByKey.get(pl+'|'+pa)||null; return mitraCtx()?.partners.find(x=>x.plant===pl&&x.name===pa)||null; }
-function bulkRows(pid,k=''){ const src=(isMgr()||S.preview)?S.rows:S.my.rows; const m=new Map(), x=new Map(), other=new Map();
+function bulkRows(pid,k=''){ const src=(isMgr()||S.preview)?S.rows:S.my.rows; const m=new Map(), x=new Map(), other=new Map(), legacy=new Map();
   for(const r of src||[]){ if(r.partner_id!==pid) continue; const rk=r.kontrak||'';
-    if(rk===k) m.set(r.tanggal,r); else if(r.sumber==='excel') x.set(r.tanggal,r); else other.set(r.tanggal,(other.get(r.tanggal)||0)+(+r.volume||0)); }
-  m.excel=x; m.other=other; return m; }
+    if(rk===k) m.set(r.tanggal,r); else if(r.sumber==='excel') x.set(r.tanggal,r); else if(rk==='') legacy.set(r.tanggal,r); else { const a=other.get(r.tanggal)||[]; a.push(r); other.set(r.tanggal,a); } }
+  m.excel=x; m.other=other; m.legacy=legacy; return m; }
 function initBulk(){
   let mode='bulk'; try{ mode=localStorage.getItem('rmk.mode')||'bulk'; }catch(e){}
   const setMode=(m,force)=>{ if(m==='day'&&bulkDirty()){ toast('Simpan atau batalkan perubahan di tabel dulu'); return; } mode=m; try{localStorage.setItem('rmk.mode',m);}catch(e){}
@@ -565,15 +565,16 @@ function renderBulk(force){
   const K=curK(); const key=(p?p.id:'new:'+$('#f-plant').value+'|'+partnerName())+'|'+m+'|'+K;
   if(!force&&key===B.key&&tb.contains(document.activeElement)) return;   // jangan ganggu yang sedang mengetik
   if(key!==B.key){ B.edits.clear(); B.key=key; const j=(p?.jenis||'').split('/')[0]; $('#b-jenis').value=['CS','WC','SD','PTK'].includes(j)?j:j?'Lain':$('#f-jenis').value; }
-  const rows=p?bulkRows(p.id,K):new Map(); B.orig=rows; B.k=K; const showX=!!K;
+  const rows=p?bulkRows(p.id,K):new Map(); B.orig=rows; B.k=K; const showX=!!K; B.legacyMode=!K&&kontrakOf(p).length>0;
+  $('#b-legacy').hidden=!B.legacyMode;
   const days=new Date(2026,m,0).getDate(), today=todayLocal();
   const kOpts=['none',...CAT_ORDER];
   let html='';
   for(let d=1;d<=days;d++){ const ds=`2026-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const o=rows.get(ds); const e=B.edits.get(ds); const v=e||{vol:o?fmtIn(o.volume):'',rit:o?.ritase??'',kend:o?.kendala||'none',ket:o?.ket||''};
-    const dow=new Date(2026,m-1,d).getDay(); const fut=ds>today; const dis=fut||ro?'disabled':'';
+    const dow=new Date(2026,m-1,d).getDay(); const fut=ds>today; const dis=fut||ro||B.legacyMode?'disabled':'';
     html+=`<tr data-d="${ds}" class="${dow===0?'wk':''}${fut?' fut':''}${e?' dirty':''}">
       <td class="c-day">${d}<small>${DOW[dow]}</small></td>
-      <td class="c-vol"><input data-f="vol" inputmode="decimal" autocomplete="off" aria-label="MT tanggal ${d}" value="${esc(v.vol)}" ${dis}></td>${showX?`<td class="r num hint" title="Angka di Excel PLN EPI (gabungan semua kontrak); diganti laporan online bila Anda mengisi">${rows.excel.get(ds)?f1(+rows.excel.get(ds).volume):rows.other.get(ds)?`<span title="Kontrak lain">+${f1(rows.other.get(ds))}</span>`:''}</td>`:''}
+      <td class="c-vol"><input data-f="vol" inputmode="decimal" autocomplete="off" aria-label="MT tanggal ${d}" value="${esc(v.vol)}" ${dis}></td>${showX?`<td class="r num hint" title="Angka di Excel PLN EPI (gabungan semua kontrak); diganti laporan online bila Anda mengisi">${[rows.excel.get(ds)?`<span title="Excel PLN EPI (gabungan)">${f1(+rows.excel.get(ds).volume)}</span>`:'',rows.legacy.get(ds)?`<span class="lama" title="Laporan lama tanpa nomor kontrak — akan diganti bila Anda mengisi tanggal ini">lama ${f1(+rows.legacy.get(ds).volume)}</span>`:'',...(rows.other.get(ds)||[]).map(r=>`<span title="Kontrak ${esc(r.kontrak)}">${esc(String(r.kontrak).split('/')[0])}: ${f1(+r.volume)}</span>`)].filter(Boolean).join('<br>')}</td>`:''}
       <td class="c-rit"><input data-f="rit" inputmode="numeric" autocomplete="off" aria-label="Ritase tanggal ${d}" value="${esc(v.rit)}" ${dis}></td>
       <td class="c-kend"><select data-f="kend" aria-label="Kendala tanggal ${d}" ${dis}>${kOpts.map(k=>`<option value="${k}" ${k===v.kend?'selected':''}>${esc(k==='none'?'—':CATS[k].label)}</option>`).join('')}</select></td>
       <td class="c-ket"><input data-f="ket" maxlength="500" autocomplete="off" aria-label="Keterangan tanggal ${d}" value="${esc(v.ket)}" ${dis}></td>
@@ -622,6 +623,13 @@ async function saveBulk(){
     ups.push({tanggal:ds,kontrak:B.k||'',volume:Math.round(vol*1000)/1000,ritase:v.rit?Math.round(rit):null,jenis:o?.jenis||jenis,kendala:v.kend,ket:v.ket||null,rencana:o?.rencana??null,sumber:'online',user_id:S.uid,updated_at:nowIso()}); }
   $('#tbl-bulk').querySelectorAll('tbody tr').forEach(tr=>tr.classList.toggle('bad',bad.some(b=>b[0]===tr.dataset.d)));
   if(bad.length){ err.innerHTML='Perbaiki dulu baris yang ditandai merah:<br>'+bad.map(b=>esc(b[1])).join('<br>'); err.hidden=false; const f=$('#tbl-bulk').querySelector(`tr[data-d="${bad[0][0]}"] input`); f?.focus(); return; }
+  // Peringatan input ganda: tanggal yang punya laporan lama tanpa nomor kontrak, atau angka sama persis dengan kontrak lain
+  const warn=[];
+  for(const u of ups){ const lg=B.orig.legacy?.get(u.tanggal); if(lg) warn.push(`${dLabel(u.tanggal)}: laporan lama tanpa nomor kontrak ${f1(+lg.volume)} MT akan diganti ${f1(u.volume)} MT`);
+    const same=(B.orig.other?.get(u.tanggal)||[]).find(r=>Math.abs(+r.volume-u.volume)<0.005&&u.volume>0); if(same) warn.push(`${dLabel(u.tanggal)}: ${f1(u.volume)} MT sama persis dengan kontrak ${String(same.kontrak).split('/')[0]} — pastikan bukan input ganda`); }
+  const sig=warn.join('|');
+  if(warn.length&&B.warnSig!==sig){ B.warnSig=sig; err.innerHTML='<strong>Periksa dulu sebelum menyimpan:</strong><br>'+warn.map(esc).join('<br>')+'<br>Bila sudah benar, klik <strong>Simpan</strong> sekali lagi.'; err.hidden=false; err.classList.add('warn'); return; }
+  B.warnSig=''; err.classList.remove('warn');
   const btn=$('#b-save'); btn.disabled=true; btn.textContent='Menyimpan…';
   try{
     let p=bulkPartner();
@@ -727,6 +735,12 @@ async function submitEntry(ev){
   const num=v=>{ const n=parseNum(v); return n==null||isNaN(n)?null:n; };
   if($('#f-rit').value.trim()&&isNaN(parseNum($('#f-rit').value))) return fail('Ritase harus angka.');
   if($('#f-rencana').value.trim()&&isNaN(parseNum($('#f-rencana').value))) return fail('Rencana kirim harus angka.');
+  { const po=curPartnerObj(); const K=curK();
+    if(po&&!K&&kontrakOf(po).length) return fail('Pilih nomor kontrak dulu. Laporan lama tanpa nomor kontrak hanya bisa dilihat; isi ulang per kontrak dan laporan lama otomatis diganti.');
+    if(po&&K){ const R=bulkRows(po.id,K); const w=[]; const lg=R.legacy.get(d); if(lg) w.push(`Laporan lama tanpa nomor kontrak ${f1(+lg.volume)} MT di tanggal ini akan diganti.`);
+      const same=(R.other.get(d)||[]).find(r=>Math.abs(+r.volume-vol)<0.005&&vol>0); if(same) w.push(`Angka ${f1(vol)} MT sama persis dengan kontrak ${String(same.kontrak).split('/')[0]} di tanggal ini — pastikan bukan input ganda.`);
+      const sig=d+'|'+K+'|'+vol+'|'+w.join('|');
+      if(w.length&&S.fWarn!==sig){ S.fWarn=sig; return fail(w.join(' ')+' Klik Simpan sekali lagi bila sudah benar.'); } S.fWarn=''; } }
   const btn=$('#f-submit'); btn.disabled=true;
   try{
     let p;

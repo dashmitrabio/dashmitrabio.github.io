@@ -313,20 +313,27 @@ kbd{font:inherit;font-size:11px;padding:0 4px;border:1px solid var(--line);borde
 .gb{display:grid;gap:6px;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);white-space:normal;max-width:340px}
 .gb input{min-width:0}
 .dm-wrap{max-height:640px;overflow:auto}
-#tbl-dm{font-size:13px}
-#tbl-dm th,#tbl-dm td{white-space:nowrap;padding:5px 8px}
-#tbl-dm thead th{position:sticky;top:0;background:var(--surface);z-index:2}
+#tbl-dm{font-size:12px;width:auto}
+#tbl-dm th,#tbl-dm td{white-space:nowrap;padding:3px 7px;line-height:1.35}
+#tbl-dm thead th{position:sticky;top:0;background:var(--surface);z-index:2;font-size:11px;padding-top:6px;padding-bottom:4px}
+#tbl-dm thead tr.h2 th{top:24px;font:400 10.5px var(--mono,ui-monospace,monospace);color:var(--muted);text-transform:none;letter-spacing:0;padding-top:0}
 #tbl-dm td:first-child,#tbl-dm th:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
 #tbl-dm thead th:first-child{z-index:3}
 #tbl-dm tr.wk td:first-child{color:var(--muted)}
 #tbl-dm tr.fut td{color:var(--muted)}
 #tbl-dm tr.today td{background:var(--accent-soft)}
-#tbl-dm td.tot,#tbl-dm th.tot{font-weight:700;border-left:2px solid var(--line)}
+#tbl-dm td.tot,#tbl-dm th.tot{font-weight:700}
+#tbl-dm .sep{border-right:2px solid var(--line)}
+#tbl-dm tbody td{border-bottom-color:transparent}
+#tbl-dm tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--line) 22%,var(--surface))}
+#tbl-dm tbody tr.today td{background:var(--accent-soft)}
 #tbl-dm tfoot{position:sticky;bottom:0;z-index:2}
 #tbl-dm tfoot td{font-weight:700;background:var(--surface)}
 #tbl-dm tfoot tr:first-child td{border-top:2px solid var(--line)}
 #tbl-dm .on,.dm-on{color:var(--good-ink);font-weight:600}
-#tbl-dm th.mt{max-width:110px;overflow:hidden;text-overflow:ellipsis}
+#tbl-dm th.mt{max-width:120px;overflow:hidden;text-overflow:ellipsis;border-bottom:none}
+#tbl-dm th.ks{max-width:80px;overflow:hidden;text-overflow:ellipsis}
+.dm-wrap{max-height:560px}
 .read{display:block;margin-top:4px}
 .read.bad{color:var(--crit-ink)}
 .kp-list{display:grid;gap:8px}
@@ -583,7 +590,7 @@ tr.mng-row>td{background:var(--surface-2,transparent)}
       <div class="panel-head ym-head"><div><h2 id="dm-title">Realisasi harian per mitra</h2><p id="dm-sub"></p></div>
         <div class="row"><select id="dm-month" aria-label="Pilih bulan"></select><button class="btn ghost sm" type="button" id="dm-csv">Unduh CSV</button></div></div>
       <div class="tbl-wrap dm-wrap"><table id="tbl-dm"></table></div>
-      <p class="hint" style="margin:10px 0 0">MT per hari. <span class="dm-on">Angka hijau</span> = laporan online mitra, angka biasa = dari Excel, kosong = tidak ada pengiriman. Kolom terakhir: total harian dan akumulasi bulan dibanding DO bulan ini.</p>
+      <p class="hint" style="margin:10px 0 0">MT per hari. <span class="dm-on">Angka hijau</span> = laporan online mitra, angka biasa = dari Excel, kosong = tidak ada pengiriman. Kolom kiri: total harian, akumulasi bulan, dan % terhadap DO. "lama" = laporan tanpa nomor kontrak.</p>
     </div>
     <div class="kpis" id="pkpis"></div>
     <div class="grid-2e">
@@ -761,6 +768,6 @@ tr.mng-row>td{background:var(--surface-2,transparent)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=202611301416"></script>
-<script src="app.js?v=202611301445"></script>
+<script src="app.js?v=202611301510"></script>
 </body>
 </html>

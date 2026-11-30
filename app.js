@@ -474,8 +474,9 @@ function renderDailyMatrix(P){
   const mitraCols=[...P.partners.values()].filter(X=>dates.some(d=>X.byDate.get(d)>0)).sort((a,b)=>{ const s=X=>dates.reduce((t,d)=>t+(X.byDate.get(d)||0),0); return s(b)-s(a); });
   // satu kolom per kontrak bila mitra melapor dengan lebih dari satu nomor kontrak di bulan ini
   const cols=[]; for(const X of mitraCols){ const ks=[...(X.byK||new Map()).entries()].filter(([k,mp])=>dates.some(d=>mp.get(d)>0));
-    if(ks.length>1) ks.sort((a,b)=>(a[0]===''?1:0)-(b[0]===''?1:0)||a[0].localeCompare(b[0])).forEach(([k,mp])=>cols.push({name:X.name,sub:k||'tanpa rincian kontrak',get:d=>mp.get(d)||0,on:d=>k!==''||X.src.get(d)==='mitra',X}));
+    if(ks.length>1) ks.sort((a,b)=>(a[0]===''?1:0)-(b[0]===''?1:0)||a[0].localeCompare(b[0])).forEach(([k,mp])=>cols.push({name:X.name,sub:k,full:k||'tanpa rincian kontrak',get:d=>mp.get(d)||0,on:d=>k!==''||X.src.get(d)==='mitra',X}));
     else cols.push({name:X.name,sub:ks[0]?.[0]||'',get:d=>X.byDate.get(d)||0,on:d=>X.src.get(d)==='mitra'||X.src.get(d)==='online',X}); }
+  const kShort=k=>k===''?'lama':String(k).split('/')[0];
   const doM=+(P.do?.[m])||0;
   $('#dm-title').textContent=`Realisasi harian per mitra — PLTU ${P.name}`;
   $('#dm-sub').textContent=`${MONTHS_L[m]} 2026 · ${mitraCols.length} mitra mengirim · DO ${doM?f0(doM)+' MT':'—'}`;
@@ -486,13 +487,18 @@ function renderDailyMatrix(P){
   const body=dates.map((d,i)=>{ const dow=new Date(2026,m,i+1).getDay(); const fut=d>today; let tot=0;
     const cells=cols.map((C,j)=>{ const v=C.get(d); tot+=v; colTot[j]+=v; const on=v>0&&C.on(d); return `<td class="r num${on?' on':''}"${on?' title="Laporan online mitra"':''}>${v>0?f1(v):''}</td>`; }).join('');
     cum+=tot; const pctDo=doM?Math.round(cum/doM*100)+'%':'';
-    return `<tr class="${dow===0?'wk':''}${fut?' fut':''}${d===today?' today':''}"><td>${i+1} <span class="hint">${DOW[dow]}</span></td>${cells}<td class="r num tot">${tot>0?f1(tot):fut?'':'0'}</td><td class="r num">${fut?'':f1(cum)}</td><td class="r num hint">${fut?'':pctDo}</td></tr>`; }).join('');
+    return `<tr class="${dow===0?'wk':''}${fut?' fut':''}${d===today?' today':''}"><td>${i+1} <span class="hint">${DOW[dow]}</span></td><td class="r num tot">${tot>0?f1(tot):fut?'':'0'}</td><td class="r num">${fut?'':f1(cum)}</td><td class="r num hint sep">${fut?'':pctDo}</td>${cells}</tr>`; }).join('');
   const nDays=dates.filter(d=>d<=today).length||1;
-  $('#tbl-dm').innerHTML=`<thead><tr><th>Tgl</th>${cols.map(C=>`<th class="r mt" title="${esc(C.name+(C.sub?' · '+C.sub:''))}">${esc(C.name)}${C.sub?`<br><span class="mono hint" style="font-weight:400;text-transform:none;letter-spacing:0">${esc(C.sub)}</span>`:''}</th>`).join('')}<th class="r tot">Total</th><th class="r">Akumulasi</th><th class="r">% DO</th></tr></thead><tbody>${body}</tbody>
-    <tfoot><tr><td>Total</td>${colTot.map(v=>`<td class="r num">${f1(v)}</td>`).join('')}<td class="r num tot">${f1(cum)}</td><td class="r num">${f1(cum)}</td><td class="r num">${doM?Math.round(cum/doM*100)+'%':'—'}</td></tr>
-    <tr><td>Rata-rata/hari</td>${colTot.map(v=>`<td class="r num">${f1(v/nDays)}</td>`).join('')}<td class="r num tot">${f1(cum/nDays)}</td><td colspan="2" class="hint" style="font-weight:400">${doM?`perlu ${f1(doM/days)}/hari`:''}</td></tr></tfoot>`;
+  // header 2 baris: nama mitra (gabungan kolom kontrak) + nomor kontrak ringkas
+  const grp=[]; cols.forEach(C=>{ const g=grp[grp.length-1]; if(g&&g.X===C.X) g.n++; else grp.push({X:C.X,name:C.name,n:1}); });
+  const multi=cols.some(C=>C.sub!==undefined&&C.sub!=='')||cols.some(C=>C.full);
+  const h1=grp.map(g=>`<th class="r mt" colspan="${g.n}" title="${esc(g.name)}">${esc(g.name.replace(/^(PT|CV)\.?\s+/i,''))}</th>`).join('');
+  const h2=cols.map(C=>`<th class="r ks" title="${esc(C.full||C.sub||'')}">${C.full||C.sub?esc(kShort(C.full?C.sub:C.sub)):''}</th>`).join('');
+  $('#tbl-dm').innerHTML=`<thead><tr><th rowspan="${multi?2:1}">Tgl</th><th class="r tot" rowspan="${multi?2:1}">Total</th><th class="r" rowspan="${multi?2:1}">Akum.</th><th class="r sep" rowspan="${multi?2:1}">% DO</th>${h1}</tr>${multi?`<tr class="h2">${h2}</tr>`:''}</thead><tbody>${body}</tbody>
+    <tfoot><tr><td>Total</td><td class="r num tot">${f1(cum)}</td><td class="r num">${f1(cum)}</td><td class="r num sep">${doM?Math.round(cum/doM*100)+'%':'—'}</td>${colTot.map(v=>`<td class="r num">${f1(v)}</td>`).join('')}</tr>
+    <tr><td>Rata²/hari</td><td class="r num tot">${f1(cum/nDays)}</td><td colspan="2" class="hint sep" style="font-weight:400">${doM?`perlu ${f1(doM/days)}`:''}</td>${colTot.map(v=>`<td class="r num">${f1(v/nDays)}</td>`).join('')}</tr></tfoot>`;
   $('#dm-csv').onclick=()=>{ const q=v=>`"${String(v).replace(/"/g,'""')}"`; const n=v=>String(Math.round(v*1000)/1000).replace('.',','); const SEP=';';
-    const lines=[[`Tanggal`,...cols.map(C=>C.name+(C.sub?' ('+C.sub+')':'')),'Total','Akumulasi'].map(q).join(SEP)]; let c=0;
+    const lines=[[`Tanggal`,...cols.map(C=>C.name+(C.full?' ('+C.full+')':C.sub?' ('+C.sub+')':'')),'Total','Akumulasi'].map(q).join(SEP)]; let c=0;
     for(const d of dates){ let t=0; const vs=cols.map(C=>{ const v=C.get(d); t+=v; return v?n(v):''; }); c+=t; lines.push([d.split('-').reverse().join('/'),...vs,t?n(t):'',n(c)].map(q).join(SEP)); }
     lines.push([q('Total'),...colTot.map(v=>q(n(v))),q(n(c)),q('')].join(SEP));
     const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`Realisasi harian ${P.name} ${MONTHS_L[m]} 2026.csv`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); };

@@ -483,20 +483,21 @@ function renderDailyMatrix(P){
   if(m<3){ $('#tbl-dm').innerHTML=`<tbody><tr><td class="empty">Januari–Maret hanya tersedia sebagai total bulanan dari sheet Rekap (${f1(P.monthly[m])} MT). Data harian tersedia mulai April.</td></tr></tbody>`; $('#dm-csv').disabled=true; return; }
   $('#dm-csv').disabled=false;
   if(!cols.length){ $('#tbl-dm').innerHTML=`<tbody><tr><td class="empty">Belum ada pengiriman tercatat di ${MONTHS_L[m]}.</td></tr></tbody>`; return; }
+  cols.forEach((C,j)=>{ C.g0=j===0||cols[j-1].X!==C.X; });
   const today=M.asOf; let cum=0; const colTot=cols.map(()=>0);
   const body=dates.map((d,i)=>{ const dow=new Date(2026,m,i+1).getDay(); const fut=d>today; let tot=0;
-    const cells=cols.map((C,j)=>{ const v=C.get(d); tot+=v; colTot[j]+=v; const on=v>0&&C.on(d); return `<td class="r num${on?' on':''}"${on?' title="Laporan online mitra"':''}>${v>0?f1(v):''}</td>`; }).join('');
+    const cells=cols.map((C,j)=>{ const v=C.get(d); tot+=v; colTot[j]+=v; const on=v>0&&C.on(d); return `<td class="r num${on?' on':''}${C.g0?' g0':''}"${on?' title="Laporan online mitra"':''}>${v>0?f1(v):''}</td>`; }).join('');
     cum+=tot; const pctDo=doM?Math.round(cum/doM*100)+'%':'';
     return `<tr class="${dow===0?'wk':''}${fut?' fut':''}${d===today?' today':''}"><td>${i+1} <span class="hint">${DOW[dow]}</span></td><td class="r num tot">${tot>0?f1(tot):fut?'':'0'}</td><td class="r num">${fut?'':f1(cum)}</td><td class="r num hint sep">${fut?'':pctDo}</td>${cells}</tr>`; }).join('');
   const nDays=dates.filter(d=>d<=today).length||1;
   // header 2 baris: nama mitra (gabungan kolom kontrak) + nomor kontrak ringkas
   const grp=[]; cols.forEach(C=>{ const g=grp[grp.length-1]; if(g&&g.X===C.X) g.n++; else grp.push({X:C.X,name:C.name,n:1}); });
   const multi=cols.some(C=>C.sub!==undefined&&C.sub!=='')||cols.some(C=>C.full);
-  const h1=grp.map(g=>`<th class="r mt" colspan="${g.n}" title="${esc(g.name)}">${esc(g.name.replace(/^(PT|CV)\.?\s+/i,''))}</th>`).join('');
-  const h2=cols.map(C=>`<th class="r ks" title="${esc(C.full||C.sub||'')}">${C.full||C.sub?esc(kShort(C.full?C.sub:C.sub)):''}</th>`).join('');
+  const h1=grp.map(g=>`<th class="mt g0" colspan="${g.n}" title="${esc(g.name)}">${esc(g.name.replace(/^(PT|CV)\.?\s+/i,''))}</th>`).join('');
+  const h2=cols.map(C=>`<th class="r ks${C.g0?' g0':''}" title="${esc(C.full||C.sub||'')}">${C.full||C.sub?esc(kShort(C.full?C.sub:C.sub)):''}</th>`).join('');
   $('#tbl-dm').innerHTML=`<thead><tr><th rowspan="${multi?2:1}">Tgl</th><th class="r tot" rowspan="${multi?2:1}">Total</th><th class="r" rowspan="${multi?2:1}">Akum.</th><th class="r sep" rowspan="${multi?2:1}">% DO</th>${h1}</tr>${multi?`<tr class="h2">${h2}</tr>`:''}</thead><tbody>${body}</tbody>
-    <tfoot><tr><td>Total</td><td class="r num tot">${f1(cum)}</td><td class="r num">${f1(cum)}</td><td class="r num sep">${doM?Math.round(cum/doM*100)+'%':'—'}</td>${colTot.map(v=>`<td class="r num">${f1(v)}</td>`).join('')}</tr>
-    <tr><td>Rata²/hari</td><td class="r num tot">${f1(cum/nDays)}</td><td colspan="2" class="hint sep" style="font-weight:400">${doM?`perlu ${f1(doM/days)}`:''}</td>${colTot.map(v=>`<td class="r num">${f1(v/nDays)}</td>`).join('')}</tr></tfoot>`;
+    <tfoot><tr><td>Total</td><td class="r num tot">${f1(cum)}</td><td class="r num">${f1(cum)}</td><td class="r num sep">${doM?Math.round(cum/doM*100)+'%':'—'}</td>${colTot.map((v,j)=>`<td class="r num${cols[j].g0?' g0':''}">${f1(v)}</td>`).join('')}</tr>
+    <tr><td>Rata²/hari</td><td class="r num tot">${f1(cum/nDays)}</td><td colspan="2" class="hint sep" style="font-weight:400">${doM?`perlu ${f1(doM/days)}`:''}</td>${colTot.map((v,j)=>`<td class="r num${cols[j].g0?' g0':''}">${f1(v/nDays)}</td>`).join('')}</tr></tfoot>`;
   $('#dm-csv').onclick=()=>{ const q=v=>`"${String(v).replace(/"/g,'""')}"`; const n=v=>String(Math.round(v*1000)/1000).replace('.',','); const SEP=';';
     const lines=[[`Tanggal`,...cols.map(C=>C.name+(C.full?' ('+C.full+')':C.sub?' ('+C.sub+')':'')),'Total','Akumulasi'].map(q).join(SEP)]; let c=0;
     for(const d of dates){ let t=0; const vs=cols.map(C=>{ const v=C.get(d); t+=v; return v?n(v):''; }); c+=t; lines.push([d.split('-').reverse().join('/'),...vs,t?n(t):'',n(c)].map(q).join(SEP)); }

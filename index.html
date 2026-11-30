@@ -313,27 +313,34 @@ kbd{font:inherit;font-size:11px;padding:0 4px;border:1px solid var(--line);borde
 .gb{display:grid;gap:6px;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);white-space:normal;max-width:340px}
 .gb input{min-width:0}
 .dm-wrap{max-height:640px;overflow:auto}
-#tbl-dm{font-size:12px;width:auto}
-#tbl-dm th,#tbl-dm td{white-space:nowrap;padding:3px 7px;line-height:1.35}
-#tbl-dm thead th{position:sticky;top:0;background:var(--surface);z-index:2;font-size:11px;padding-top:6px;padding-bottom:4px}
-#tbl-dm thead tr.h2 th{top:24px;font:400 10.5px var(--mono,ui-monospace,monospace);color:var(--muted);text-transform:none;letter-spacing:0;padding-top:0}
-#tbl-dm td:first-child,#tbl-dm th:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
+#tbl-dm{font-size:11.5px;width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+#tbl-dm th,#tbl-dm td{white-space:nowrap;padding:2px 6px;line-height:1.5;border-bottom:none}
+#tbl-dm thead th{position:sticky;top:0;background:var(--surface);z-index:2;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.04em;padding-top:4px;padding-bottom:3px;vertical-align:bottom}
+#tbl-dm thead th.mt{text-align:center;color:var(--ink);font-size:10.5px;letter-spacing:.02em;border-bottom:2px solid var(--accent,#1f7a5a);padding-bottom:2px}
+#tbl-dm thead tr.h2 th{top:21px;font:500 9.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);text-transform:none;letter-spacing:0;padding-top:3px;border-bottom:1px solid var(--line)}
+#tbl-dm thead tr:first-child th[rowspan]{border-bottom:1px solid var(--line)}
+#tbl-dm td:first-child,#tbl-dm th:first-child{position:sticky;left:0;background:var(--surface);z-index:1;text-align:left;width:56px}
 #tbl-dm thead th:first-child{z-index:3}
-#tbl-dm tr.wk td:first-child{color:var(--muted)}
+#tbl-dm td:first-child .hint{font-size:10px}
+#tbl-dm tr.wk td:first-child{color:var(--crit,#b42318)}
 #tbl-dm tr.fut td{color:var(--muted)}
-#tbl-dm tr.today td{background:var(--accent-soft)}
-#tbl-dm td.tot,#tbl-dm th.tot{font-weight:700}
+#tbl-dm td.tot,#tbl-dm th.tot{font-weight:700;color:var(--ink)}
+#tbl-dm td.tot{background:color-mix(in srgb,var(--accent-soft) 55%,var(--surface))}
 #tbl-dm .sep{border-right:2px solid var(--line)}
-#tbl-dm tbody td{border-bottom-color:transparent}
-#tbl-dm tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--line) 22%,var(--surface))}
-#tbl-dm tbody tr.today td{background:var(--accent-soft)}
+#tbl-dm .g0{border-left:1px solid var(--line)}
+#tbl-dm thead th.mt.g0{border-left:6px solid var(--surface)}
+#tbl-dm tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--line) 18%,var(--surface))}
+#tbl-dm tbody tr:nth-child(even) td.tot{background:color-mix(in srgb,var(--accent-soft) 70%,var(--surface))}
+#tbl-dm tbody tr:hover td{background:var(--accent-soft)}
+#tbl-dm tbody tr.today td{background:var(--accent-soft);font-weight:600}
 #tbl-dm tfoot{position:sticky;bottom:0;z-index:2}
-#tbl-dm tfoot td{font-weight:700;background:var(--surface)}
+#tbl-dm tfoot td{font-weight:700;background:var(--surface);padding-top:3px;padding-bottom:3px}
 #tbl-dm tfoot tr:first-child td{border-top:2px solid var(--line)}
+#tbl-dm tfoot tr+tr td{font-weight:500;color:var(--muted)}
 #tbl-dm .on,.dm-on{color:var(--good-ink);font-weight:600}
-#tbl-dm th.mt{max-width:120px;overflow:hidden;text-overflow:ellipsis;border-bottom:none}
-#tbl-dm th.ks{max-width:80px;overflow:hidden;text-overflow:ellipsis}
-.dm-wrap{max-height:560px}
+#tbl-dm th.mt{max-width:160px;overflow:hidden;text-overflow:ellipsis}
+#tbl-dm th.ks{max-width:72px;overflow:hidden;text-overflow:ellipsis}
+.dm-wrap{max-height:600px}
 .read{display:block;margin-top:4px}
 .read.bad{color:var(--crit-ink)}
 .kp-list{display:grid;gap:8px}
@@ -768,6 +775,6 @@ tr.mng-row>td{background:var(--surface-2,transparent)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=202611301416"></script>
-<script src="app.js?v=202611301510"></script>
+<script src="app.js?v=202611301520"></script>
 </body>
 </html>

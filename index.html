@@ -444,7 +444,7 @@ tr.mng-row>td{background:var(--surface-2,transparent)}
           <div class="fields">
             <div class="field full"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="r-staf" style="width:auto"> Saya staf PLN EPI (minta akses manager)</label></div>
             <div class="field full" id="r-partner-wrap"><label for="r-partner">Perusahaan mitra</label><select id="r-partner"></select></div>
-            <div class="field full" id="r-new-wrap" hidden><label for="r-new">Nama perusahaan</label><input id="r-new" maxlength="60" placeholder="contoh: PT ABC"></div>
+            <div class="field full" id="r-new-wrap" hidden><label for="r-new">Nama perusahaan</label><input id="r-new" maxlength="60" placeholder="contoh: PT ABC"><div id="r-mirip" class="notice" hidden aria-live="polite"></div></div>
             <div class="field full" id="r-plants-wrap"><span class="flabel">PLTU yang Anda pasok</span><div class="pick-list" id="r-plants" role="group" aria-label="PLTU yang Anda pasok"></div><span class="hint">Yang sudah tercentang adalah PLTU tempat perusahaan Anda tercatat. Centang PLTU lain bila Anda juga memasok ke sana.</span></div>
             <div class="field full" id="r-kontrak-wrap"><span class="flabel">Nomor kontrak per PLTU</span><div class="kp-list" id="r-kp"></div><span class="hint">Isi seperti tertulis di kontrak, misalnya <span class="mono">0680.PJ</span>. Punya lebih dari satu kontrak di PLTU yang sama? Klik <strong>+ Tambah kontrak</strong>.</span></div>
             <div class="field"><label for="r-pic">Nama PIC pelapor</label><input id="r-pic" maxlength="60" autocomplete="name"></div>
@@ -761,6 +761,6 @@ tr.mng-row>td{background:var(--surface-2,transparent)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=202611301416"></script>
-<script src="app.js?v=202611301416"></script>
+<script src="app.js?v=202611301445"></script>
 </body>
 </html>

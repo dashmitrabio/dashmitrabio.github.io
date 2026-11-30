@@ -1080,6 +1080,9 @@ function namaHit(typed,p){ if(!typed) return ''; const t=normCo(typed); if(!t) r
   const ak=akronim(typed), pn=normCo(p.name);
   if(ak.length>=2&&ak===pn) return 'singkatan';
   if(p.nama_lengkap&&akronim(p.nama_lengkap)===t&&t.length>=2) return 'singkatan';
+  // singkatan sebagian: "Bakti Energi Sejahtera" (BES) ↔ "PT BEST YPK"
+  const tok=String(p.name||'').toLowerCase().replace(/[().,]/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w));
+  if(ak.length>=3&&tok.some(w=>w.length>=ak.length&&w.startsWith(ak))) return 'singkatan';
   if(names.some(n=>sameCo(n,typed))) return 'mirip';
   return ''; }
 const VIA={kontrak:'cocok nomor kontrak',nama:'cocok nama',singkatan:'cocok singkatan',mirip:'nama mirip'};
@@ -1295,6 +1298,12 @@ function renderDaftar(){
   const coName=()=>pa.value==='__new'?$('#r-new').value.trim():pa.value;
   const draw=keep=>{ const reg=pa.value&&pa.value!=='__new'?coPlants(pa.value):new Set(); box.innerHTML=pickHtml(katPlants(),keep||reg,reg); };
   pa.onchange=()=>{ $('#r-new-wrap').hidden=stf.checked||pa.value!=='__new'; draw(); };
+  const mirip=()=>{ const el=$('#r-mirip'), t=$('#r-new').value.trim(); if(pa.value!=='__new'||normCo(t).length<3){ el.hidden=true; return; }
+    const hits=coList().filter(n=>S.katalog.some(k=>k.partner===n&&namaHit(t,{name:k.partner,nama_lengkap:k.nama_lengkap,alias:k.alias||[]})));
+    if(!hits.length){ el.hidden=true; return; }
+    el.innerHTML='Apakah perusahaan Anda sudah terdaftar dengan singkatan berikut? '+hits.slice(0,4).map(n=>`<button type="button" class="btn sm" data-co="${esc(n)}">Ya, ${esc(coLabel(n))}</button>`).join(' ')+'<br><span class="hint">Pilih bila benar, agar laporan Anda tidak tercatat sebagai mitra baru (dobel).</span>';
+    el.hidden=false; el.querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{ pa.value=b.dataset.co; pa.dispatchEvent(new Event('change')); el.hidden=true; }); };
+  $('#r-new').oninput=mirip; pa.addEventListener('change',mirip);
   const tog=()=>{ $('#r-partner-wrap').hidden=stf.checked; $('#r-plants-wrap').hidden=stf.checked; $('#r-kontrak-wrap').hidden=stf.checked; $('#r-new-wrap').hidden=stf.checked||pa.value!=='__new'; }; stf.onchange=tog;
   draw();
   if(r&&r.staf){ stf.checked=true; }

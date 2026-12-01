@@ -444,20 +444,27 @@ function renderYearMonths(){
     <tr><td>Sisa ke target</td><td class="r num" colspan="5">${target>cum?f1(target-cum)+' MT':'Target tercapai'}</td></tr></tfoot>`;
 }
 function renderMonth(){
-  const M=S.M, ps=M.plants, sisaHari=Math.max(0,M.dim-M.dayOfM), fr=M.dayOfM/M.dim;
-  $('#month-title').textContent=`Rekap ${MONTHS_L[M.curM]} ${M.asOf.slice(0,4)} per PLTU`;
-  $('#month-sub').textContent=`Data s/d ${M.dayOfM} ${MONTHS_L[M.curM]} · ${sisaHari} hari tersisa · panjang bar = DO bulan ini`;
+  const M=S.M, ps0=M.plants, sel=$('#month-pick');
+  if(sel.dataset.cur!==String(M.curM)){ const keep=sel.value; sel.dataset.cur=String(M.curM);
+    sel.innerHTML=Array.from({length:M.curM+1},(_,i)=>M.curM-i).map(i=>`<option value="${i}">${MONTHS_L[i]} 2026${i===M.curM?' (berjalan)':''}</option>`).join('');
+    sel.value=keep!==''&&+keep<=M.curM?keep:String(M.curM); sel.onchange=renderMonth; }
+  const mi=+sel.value, cur=mi===M.curM;
+  const ps=cur?ps0:ps0.map(p=>({...p,mtd:+p.monthly[mi]||0,doM:+(p.do?.[mi])||0}));
+  const dim=new Date(2026,mi+1,0).getDate();
+  const sisaHari=cur?Math.max(0,M.dim-M.dayOfM):0, fr=cur?M.dayOfM/M.dim:1;
+  $('#month-title').textContent=`Rekap ${MONTHS_L[mi]} 2026 per PLTU`;
+  $('#month-sub').textContent=cur?`Data s/d ${M.dayOfM} ${MONTHS_L[mi]} · ${sisaHari} hari tersisa · panjang bar = DO bulan ini`:`Bulan selesai (1–${dim} ${MONTHS_L[mi]}) · panjang bar = DO bulan tersebut${mi<3?' · Jan–Mar dari sheet Rekap':''}`;
   const row=(name,real,dO,link)=>{
     const pctDo=dO>0?real/dO:null, base=Math.max(dO,real)||1;
     const wReal=Math.min(real,dO||real)/base*100, wOver=dO>0&&real>dO?(real-dO)/base*100:0;
-    const st=dO<=0?'info':pctDo>=fr*0.95?'aman':pctDo>=fr*0.8?'waspada':'kritis';
+    const st=dO<=0?'info':!cur?(pctDo>=1?'aman':pctDo>=0.9?'waspada':'kritis'):pctDo>=fr*0.95?'aman':pctDo>=fr*0.8?'waspada':'kritis';
     const stL=dO<=0?'DO belum ada':pctDo>=1?'DO tercapai':st==='aman'?'Sesuai jalur':st==='waspada'?'Sedikit tertinggal':'Tertinggal';
     const need=dO>real&&sisaHari>0?(dO-real)/sisaHari:0;
     const bar=`<div class="dobar" title="Realisasi ${f1(real)} MT dari DO ${f0(dO)} MT">${dO>0?`<i class="real" style="width:${wReal}%"></i>`:`<i class="real" style="width:${real>0?100:0}%"></i>`}${wOver?`<i class="over" style="left:${wReal}%;width:${wOver}%"></i>`:''}${dO>0?`<i class="exp" style="left:${Math.min(100,dO*fr/base*100)}%"></i>`:''}<div class="lbl"><span style="${(dO>0?wReal:(real>0?100:0))<14?'color:var(--ink);text-shadow:none':''}">${f0(real)}</span><span style="${(wReal+wOver)>86?'color:#fff;text-shadow:0 0 2px rgba(0,0,0,.35)':''}">${dO>0?pct(pctDo):''}</span></div></div>`;
-    return `<tr ${link?`class="click" data-plant="${esc(name)}" tabindex="0"`:''}><td><strong>${esc(name)}</strong></td><td class="barcell">${bar}</td><td class="r num">${f0(real)}</td><td class="r num">${dO>0?f0(dO):'—'}</td><td class="r num">${dO>0?f0(Math.max(0,dO-real)):'—'}</td><td class="r num">${need?f1(need):'—'}</td><td><span class="pill ${st}">${stL}</span></td></tr>`;
+    return `<tr ${link?`class="click" data-plant="${esc(name)}" tabindex="0"`:''}><td><strong>${esc(name)}</strong></td><td class="barcell">${bar}</td><td class="r num">${f0(real)}</td><td class="r num">${dO>0?f0(dO):'—'}</td><td class="r num">${dO>0?f0(Math.max(0,dO-real)):'—'}</td>${cur?`<td class="r num">${need?f1(need):'—'}</td>`:''}<td><span class="pill ${st}">${cur?stL:dO<=0?'DO belum ada':pctDo>=1?'DO tercapai':'Tidak tercapai'}</span></td></tr>`;
   };
   const tr=ps.reduce((a,p)=>a+p.mtd,0), td=ps.reduce((a,p)=>a+p.doM,0);
-  $('#tbl-month').innerHTML=`<thead><tr><th>PLTU</th><th>Realisasi terhadap DO</th><th class="r">Realisasi (MT)</th><th class="r">DO (MT)</th><th class="r">Sisa DO (MT)</th><th class="r">Butuh/hari</th><th>Status</th></tr></thead>
+  $('#tbl-month').innerHTML=`<thead><tr><th>PLTU</th><th>Realisasi terhadap DO</th><th class="r">Realisasi (MT)</th><th class="r">DO (MT)</th><th class="r">Sisa DO (MT)</th>${cur?'<th class="r">Butuh/hari</th>':''}<th>Status</th></tr></thead>
     <tbody>${ps.map(p=>row(p.name,p.mtd,p.doM,true)).join('')}</tbody>
     <tfoot>${row('Total Kalimantan',tr,td,false)}</tfoot>`;
   $('#tbl-month').querySelectorAll('tr.click').forEach(r=>{ const go=()=>{S.plant=r.dataset.plant;savePlant();location.hash='pltu';}; r.onclick=go; r.onkeydown=e=>{if(e.key==='Enter')go();}; });

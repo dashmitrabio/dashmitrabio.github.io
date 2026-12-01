@@ -612,14 +612,15 @@ function renderBulk(force){
     const dow=new Date(2026,m-1,d).getDay(); const fut=ds>today; const dis=fut||ro||B.legacyMode?'disabled':'';
     html+=`<tr data-d="${ds}" class="${dow===0?'wk':''}${fut?' fut':''}${e?' dirty':''}">
       <td class="c-day">${d}<small>${DOW[dow]}</small></td>
-      <td class="c-vol"><input data-f="vol" inputmode="decimal" autocomplete="off" aria-label="MT tanggal ${d}" value="${esc(v.vol)}" ${dis}></td>${showX?`<td class="r num hint" title="Angka di Excel PLN EPI (gabungan semua kontrak); diganti laporan online bila Anda mengisi">${[rows.excel.get(ds)?`<span title="Excel PLN EPI (gabungan)">${f1(+rows.excel.get(ds).volume)}</span>`:'',rows.legacy.get(ds)?`<span class="lama" title="Laporan lama tanpa nomor kontrak — akan diganti bila Anda mengisi tanggal ini">lama ${f1(+rows.legacy.get(ds).volume)}</span>`:'',...(rows.other.get(ds)||[]).map(r=>`<span title="Kontrak ${esc(r.kontrak)}">${esc(String(r.kontrak).split('/')[0])}: ${f1(+r.volume)}</span>`)].filter(Boolean).join('<br>')}</td>`:''}
+      <td class="c-vol"><input data-f="vol" inputmode="decimal" autocomplete="off" aria-label="MT tanggal ${d}" placeholder="MT" value="${esc(v.vol)}" ${dis}></td>${showX?`<td class="r num hint c-x" title="Angka di Excel PLN EPI (gabungan semua kontrak); diganti laporan online bila Anda mengisi">${[rows.excel.get(ds)?`<span title="Excel PLN EPI (gabungan)">${f1(+rows.excel.get(ds).volume)}</span>`:'',rows.legacy.get(ds)?`<span class="lama" title="Laporan lama tanpa nomor kontrak — akan diganti bila Anda mengisi tanggal ini">lama ${f1(+rows.legacy.get(ds).volume)}</span>`:'',...(rows.other.get(ds)||[]).map(r=>`<span title="Kontrak ${esc(r.kontrak)}">${esc(String(r.kontrak).split('/')[0])}: ${f1(+r.volume)}</span>`)].filter(Boolean).join('<br>')}</td>`:''}
       <td class="c-rit"><input data-f="rit" inputmode="numeric" autocomplete="off" aria-label="Ritase tanggal ${d}" value="${esc(v.rit)}" ${dis}></td>
       <td class="c-kend"><select data-f="kend" aria-label="Kendala tanggal ${d}" ${dis}>${kOpts.map(k=>`<option value="${k}" ${k===v.kend?'selected':''}>${esc(k==='none'?'—':CATS[k].label)}</option>`).join('')}</select></td>
       <td class="c-ket"><input data-f="ket" maxlength="500" autocomplete="off" aria-label="Keterangan tanggal ${d}" value="${esc(v.ket)}" ${dis}></td>
-      <td>${o?`<span class="src ${o.sumber==='excel'?'excel':'online'}" title="${o.sumber==='excel'?'Dari file Excel PLN EPI; bila diubah, angka Anda yang dipakai':'Laporan online'}">${o.sumber==='excel'?'Excel':'Online'}</span>`:''}</td></tr>`; }
-  tb.innerHTML=`<thead><tr><th>Tgl</th><th class="r">MT${K?` <span class="hint">${esc(K)}</span>`:''}</th>${showX?'<th class="r" title="Excel gabungan / kontrak lain">Excel · lain</th>':''}<th class="r">Ritase</th><th>Kendala</th><th>Keterangan</th><th>Sumber</th></tr></thead><tbody>${html}</tbody><tfoot><tr><td>Total</td><td class="r num" id="b-tot"></td>${showX?'<td></td>':''}<td class="r num" id="b-rit"></td><td colspan="3" class="hint" id="b-days" style="font-weight:400"></td></tr></tfoot>`;
+      <td class="c-src">${o?`<span class="src ${o.sumber==='excel'?'excel':'online'}" title="${o.sumber==='excel'?'Dari file Excel PLN EPI; bila diubah, angka Anda yang dipakai':'Laporan online'}">${o.sumber==='excel'?'Excel':'Online'}</span>`:''}</td><td class="c-more"><button type="button" class="more" aria-label="Ritase, kendala & keterangan tanggal ${d}" ${fut?'disabled':''}>${(v.rit!==''&&v.rit!=null)||v.kend!=='none'||v.ket?'•••':'＋'}</button></td></tr>`; }
+  tb.innerHTML=`<thead><tr><th>Tgl</th><th class="r">MT${K?` <span class="hint">${esc(K)}</span>`:''}</th>${showX?'<th class="r" title="Excel gabungan / kontrak lain">Excel · lain</th>':''}<th class="r">Ritase</th><th>Kendala</th><th>Keterangan</th><th>Sumber</th><th class="c-more"></th></tr></thead><tbody>${html}</tbody><tfoot><tr><td>Total</td><td class="r num" id="b-tot"></td>${showX?'<td></td>':''}<td class="r num" id="b-rit"></td><td colspan="4" class="hint" id="b-days" style="font-weight:400"></td></tr></tfoot>`;
   $('#b-err').hidden=true;
   tb.querySelectorAll('tbody tr').forEach(tr=>{
+    const mb=tr.querySelector('.more'); if(mb) mb.onclick=()=>tr.classList.toggle('open');
     tr.querySelectorAll('[data-f]').forEach(inp=>{
       inp.addEventListener(inp.tagName==='SELECT'?'change':'input',()=>bulkMark(tr));
       if(inp.dataset.f==='vol') inp.addEventListener('paste',ev=>{ const txt=(ev.clipboardData||window.clipboardData).getData('text'); if(!/[\n\t]/.test(txt.trim())) return; ev.preventDefault();
@@ -1076,6 +1077,34 @@ function renderBeranda(){
   renderMultiPlant(ctx);
   renderPic();
   renderKontrakSaya(ctx);
+  renderIngat(ctx);
+}
+/* pengingat laporan yang belum diisi (7 hari terakhir s/d kemarin) */
+function renderIngat(ctx){
+  const box=$('#m-ingat'); if(!box) return;
+  const src=(isMgr()||S.preview)?S.rows:S.my.rows; const t=todayLocal(); const days=[]; for(let i=7;i>=1;i--) days.push(addDays(t,-i));
+  const items=[];
+  for(const p of ctx.partners){
+    const mine=(src||[]).filter(r=>r.partner_id===p.id); if(!mine.length) continue;
+    const first=mine.reduce((m,r)=>r.tanggal<m?r.tanggal:m,'9999');
+    const has=new Set(mine.map(r=>r.tanggal+'|'+(r.kontrak||''))), xl=new Set(mine.filter(r=>r.sumber==='excel').map(r=>r.tanggal)), any=new Set(mine.map(r=>r.tanggal));
+    const ks=kontrakOf(p);
+    const targets=ks.length?ks:[''];
+    for(const k of targets){
+      const miss=days.filter(d=>d>=first&&(k?!(has.has(d+'|'+k)||xl.has(d)):!any.has(d)));
+      if(miss.length) items.push({p,k,miss}); } }
+  if(!items.length||S.preview&&!isMgr()&&false){ box.hidden=true; return; }
+  box.hidden=false;
+  const rng=a=>{ const out=[]; let s=a[0],e=a[0]; for(let i=1;i<=a.length;i++){ if(i<a.length&&a[i]===addDays(e,1)){ e=a[i]; continue; } out.push(s===e?dLabel(s):`${+s.slice(8)}–${dLabel(e)}`); s=e=a[i]; } return out.join(', '); };
+  const multiP=new Set(ctx.partners.map(p=>p.plant)).size>1||new Set(ctx.partners.map(p=>p.name)).size>1;
+  box.innerHTML=`<div class="ingat-h"><strong>Laporan yang belum diisi</strong><span class="hint">7 hari terakhir s/d kemarin. Bila tidak ada pengiriman, isi 0 MT dan pilih kendalanya.</span></div>`+
+    items.map((it,i)=>`<div class="ingat-r"><div><b>${esc(multiP?it.p.name+' · PLTU '+it.p.plant:'PLTU '+it.p.plant)}</b>${it.k?` <span class="mono hint">${esc(String(it.k).split('/')[0])}</span>`:''}<br><span>${it.miss.length} hari: ${esc(rng(it.miss))}</span></div>${S.preview?'':`<button type="button" class="btn sm" data-i="${i}">Isi sekarang</button>`}</div>`).join('');
+  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ const it=items[+b.dataset.i]; S.mp=pkey(it.p);
+    try{ localStorage.setItem('rmk.k.'+it.p.id,it.k); localStorage.setItem('rmk.mode','bulk'); }catch(e){}
+    const mon=+it.miss[0].slice(5,7); location.hash='lapor';
+    setTimeout(()=>{ const ks=$('#f-kontrak'); if(ks&&[...ks.options].some(o=>o.value===it.k)){ ks.value=it.k; ks.dataset.prev=it.k; }
+      $('#mode-bulk')?.click(); const ms=$('#b-month'); if(ms&&[...ms.options].some(o=>+o.value===mon)){ ms.value=String(mon); ms.dataset.prev=ms.value; }
+      renderBulk(true); const tr=document.querySelector(`#tbl-bulk tr[data-d="${it.miss[0]}"]`); if(tr){ tr.scrollIntoView({block:'center'}); tr.classList.add('open'); tr.querySelector('[data-f=vol]')?.focus({preventScroll:true}); } },350); });
 }
 const normCo=s=>String(s||'').toLowerCase().replace(/\b(pt|cv|ud|kud|koperasi|tbk)\b/g,'').replace(/[^a-z0-9]/g,'');
 const sameCo=(a,b)=>{ a=normCo(a); b=normCo(b); if(a.length<2||b.length<2) return false; return a===b||(Math.min(a.length,b.length)>=5&&(a.includes(b)||b.includes(a))); };
@@ -1370,11 +1399,17 @@ function tabsFor(){
   if(mitraCtx()) return MIT_TABS;
   return [];
 }
+const TAB_ICON={ringkasan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',pltu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10l5 3V8l5 3V4h4v17"/></svg>',input:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',lapor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',kendala:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',isu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',akses:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>',beranda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9"/></svg>'};
+const TAB_SHORT={ringkasan:'Ringkasan',pltu:'PLTU',input:'Input',kendala:'Kendala',akses:'Mitra',beranda:'Beranda',lapor:'Lapor',isu:'Tanggapan'};
 let lastTabsKey='';
+function initMe(){ const b=$('#me-btn'); if(!b||b.dataset.on) return; b.dataset.on='1';
+  b.onclick=e=>{ e.stopPropagation(); const o=document.querySelector('header.top').classList.toggle('me-open'); b.setAttribute('aria-expanded',String(o)); };
+  document.addEventListener('click',e=>{ const h=document.querySelector('header.top'); if(h.classList.contains('me-open')&&!e.target.closest('.asof')){ h.classList.remove('me-open'); b.setAttribute('aria-expanded','false'); } }); }
 function applyRole(){
+  initMe(); $('#me-btn').hidden=!S.uid; $('#me-btn').textContent=((S.profile?.username||S.email||'?').trim()[0]||'?').toUpperCase();
   const tabs=tabsFor(); const key=tabs.map(t=>t[0]).join()+'|'+S.preview;
   if(key!==lastTabsKey){ lastTabsKey=key;
-    $('#tabs').innerHTML=tabs.map(([v,l])=>`<a href="#${v}" data-v="${v}">${esc(l)}${v==='kendala'||v==='akses'?'<span class="badge" hidden></span>':''}</a>`).join(''); }
+    $('#tabs').innerHTML=tabs.map(([v,l])=>`<a href="#${v}" data-v="${v}"><span class="ti" aria-hidden="true">${TAB_ICON[v]||''}</span><span class="tl">${esc(l)}</span><span class="ts" aria-hidden="true">${esc(TAB_SHORT[v]||l)}</span>${v==='kendala'||v==='akses'?'<span class="badge" hidden></span>':''}</a>`).join(''); }
   const chip=$('#role-chip');
   if(isMgr()){ chip.textContent='Manager · akses penuh'; chip.hidden=false; }
   else { const c=mitraCtx(); if(c){ chip.textContent='Mitra · '+[...new Set(c.partners.map(p=>p.name))].join(', ')+(c.plants.length>1?` · ${c.plants.length} PLTU`:''); chip.hidden=false; } else chip.hidden=true; }

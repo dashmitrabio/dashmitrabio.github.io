@@ -360,6 +360,17 @@ kbd{font:inherit;font-size:11px;padding:0 4px;border:1px solid var(--line);borde
 .ns-sum .kp span{font-size:12px;color:var(--muted)}
 #tbl-ns td{vertical-align:middle}
 #ns-panel .tbl-wrap{max-height:600px;overflow:auto}
+.ak-wrap{max-height:460px;overflow:auto}
+#tbl-ak{font-size:12.5px}
+#tbl-ak td,#tbl-ak th{padding:5px 8px;vertical-align:top}
+#tbl-ak thead th{position:sticky;top:0;background:var(--surface);z-index:1}
+#tbl-ak .ak-t{white-space:nowrap;color:var(--ink-2);font-variant-numeric:tabular-nums}
+#tbl-ak .ak-t small{display:block;color:var(--muted);font-size:11px}
+#tbl-ak .src{font-size:11px;padding:1px 7px;border-radius:5px;white-space:nowrap}
+#tbl-ak .src.online{background:var(--good-bg);color:var(--good-ink)} #tbl-ak .src.excel{background:var(--surface-2);color:var(--ink-2)}
+#tbl-ak .ak-d{display:flex;flex-wrap:wrap;gap:4px}
+#tbl-ak .ak-d span{font-size:11.5px;background:var(--surface-2);border-radius:5px;padding:1px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#tbl-ak .ak-d span.z{color:var(--crit-ink);background:var(--crit-bg)}
 .ns-pl{display:flex;flex-wrap:wrap;gap:4px}
 .ns-chip{font-size:11.5px;padding:2px 7px;border-radius:5px;white-space:nowrap;background:var(--surface-2);color:var(--ink-2)}
 .ns-chip b{font-weight:600}
@@ -557,6 +568,13 @@ tr.mng-row>td{background:var(--surface-2,transparent)}
       <div class="panel-head ym-head"><div><h2 id="ym-title">Rekap bulanan &amp; akumulasi</h2><p id="ym-sub"></p></div><select id="ym-plant" aria-label="Pilih PLTU untuk rekap bulanan"></select></div>
       <div class="tbl-wrap"><table id="tbl-ym"></table></div>
       <p class="hint" style="margin:10px 0 0">Januari–Maret dari sheet Rekap Excel; April dan seterusnya dari data harian (Excel + laporan online mitra). % akumulasi dihitung terhadap Target Waiver tahunan. *DO bulan berjalan pada baris total dihitung prorata sampai hari ini. Warna bilah % DO: <span style="color:var(--good-ink);font-weight:600">hijau</span> = mencapai/di atas DO, <span style="color:var(--crit-ink);font-weight:600">merah</span> = di bawah DO, <span style="color:var(--warn-ink);font-weight:600">kuning</span> = bulan berjalan.</p>
+    </div>
+    <div class="panel" id="ak-panel">
+      <div class="panel-head ym-head"><div><h2>Aktivitas input terbaru</h2><p id="ak-sub"></p></div>
+        <div class="row"><select id="ak-plant" aria-label="Filter aktivitas per PLTU"></select><select id="ak-src" aria-label="Sumber"><option value="">Online + Excel</option><option value="online">Laporan online mitra</option><option value="excel">Perubahan dari Excel</option></select><select id="ak-win" aria-label="Rentang waktu"><option value="24">24 jam terakhir</option><option value="72">3 hari terakhir</option><option value="168">7 hari terakhir</option></select></div></div>
+      <div class="ns-sum" id="ak-sum"></div>
+      <div class="tbl-wrap ak-wrap"><table id="tbl-ak"></table></div>
+      <p class="hint" style="margin:10px 0 0">Satu baris = satu kali simpan oleh mitra (online) atau satu perubahan yang terbawa sinkron Excel. Waktu = saat data masuk ke sistem. Laporan yang diubah ulang tampil dengan waktu terbarunya.</p>
     </div>
     <div class="panel" id="ns-panel">
       <div class="panel-head ym-head"><div><h2 id="ns-title">Mitra belum input</h2><p id="ns-sub"></p></div>
@@ -775,6 +793,6 @@ tr.mng-row>td{background:var(--surface-2,transparent)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=202611301416"></script>
-<script src="app.js?v=202611301520"></script>
+<script src="app.js?v=202612010930"></script>
 </body>
 </html>

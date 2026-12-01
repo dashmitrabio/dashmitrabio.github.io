@@ -343,6 +343,36 @@ function alertHTML(a,withPlant){
 function curPlant(){ const M=S.M; let P=M.pm.get(S.plant); if(!P){P=M.plants[0];S.plant=P.name;} return P; }
 function savePlant(){ try{localStorage.setItem('rmk.plant',S.plant);}catch(e){} }
 /* ---------- mitra belum input s/d H-1 ---------- */
+/* ---------- aktivitas input terbaru (manager) ---------- */
+function renderAktivitas(){
+  const M=S.M; const psel=$('#ak-plant');
+  if(!psel.options.length){ psel.innerHTML='<option value="">Semua PLTU</option>'+M.plants.map(p=>`<option>${esc(p.name)}</option>`).join('');
+    psel.onchange=renderAktivitas; $('#ak-src').onchange=renderAktivitas; $('#ak-win').onchange=renderAktivitas; }
+  const pl=psel.value, src=$('#ak-src').value, hrs=+$('#ak-win').value||24, since=Date.now()-hrs*3600e3;
+  const g=new Map();
+  for(const r of S.rows){ if(!r.updated_at) continue; const t=Date.parse(r.updated_at); if(!(t>=since)) continue;
+    const pa=S.pById.get(r.partner_id); if(!pa||(pl&&pa.plant!==pl)||(src&&r.sumber!==src)) continue;
+    const key=[r.sumber,r.partner_id,r.pelapor||'',Math.floor(t/60e3)].join('|');
+    let o=g.get(key); if(!o){ o={t,src:r.sumber,pa,pel:r.pelapor||'',rows:[]}; g.set(key,o); }
+    if(t>o.t) o.t=t; o.rows.push(r); }
+  const list=[...g.values()].sort((a,b)=>b.t-a.t);
+  const nLap=list.reduce((s,o)=>s+o.rows.length,0), vol=list.reduce((s,o)=>s+o.rows.reduce((x,r)=>x+(+r.volume||0),0),0);
+  const mitra=new Set(list.map(o=>o.pa.name)), plants=new Set(list.map(o=>o.pa.plant)), onl=list.filter(o=>o.src==='online');
+  const lbl={24:'24 jam terakhir',72:'3 hari terakhir',168:'7 hari terakhir'}[hrs];
+  $('#ak-sub').textContent=`${lbl} · diperbarui otomatis saat ada input baru`;
+  $('#ak-sum').innerHTML=`<div class="kp"><b>${nLap}</b><span>laporan harian masuk/berubah</span></div><div class="kp"><b>${f1(vol)}</b><span>MT pada laporan tersebut</span></div><div class="kp"><b>${mitra.size}</b><span>mitra di ${plants.size} PLTU</span></div><div class="kp"><b>${onl.length}</b><span>kali simpan oleh mitra (online)</span></div>`;
+  const ago=t=>{ const m=Math.round((Date.now()-t)/60e3); return m<1?'baru saja':m<60?m+' menit lalu':m<1440?Math.floor(m/60)+' jam lalu':Math.floor(m/1440)+' hari lalu'; };
+  const dd=s=>{ const [,m,d]=s.split('-').map(Number); return d+' '+MONTHS[m-1]; };
+  $('#tbl-ak').innerHTML=list.length?`<thead><tr><th>Waktu</th><th>Mitra</th><th>PLTU</th><th>Sumber</th><th>Tanggal laporan · volume (MT)</th><th class="r">Jumlah</th></tr></thead><tbody>${list.slice(0,150).map(o=>{
+      const rs=o.rows.slice().sort((a,b)=>a.tanggal.localeCompare(b.tanggal)||String(a.kontrak).localeCompare(String(b.kontrak)));
+      const multiK=new Set(rs.map(r=>r.kontrak||'')).size>1||rs.some(r=>r.kontrak);
+      const sum=rs.reduce((x,r)=>x+(+r.volume||0),0);
+      return `<tr><td class="ak-t">${jam(o.t)}<small>${ago(o.t)}</small></td><td><strong>${esc(o.pa.name)}</strong>${o.pa.nama_lengkap?`<br><span class="hint">${esc(o.pa.nama_lengkap)}</span>`:''}</td><td>${esc(o.pa.plant)}</td>
+        <td><span class="src ${o.src}">${o.src==='online'?'Online':'Excel'}</span>${o.src==='online'&&o.pel?`<br><span class="hint">${esc(o.pel)}</span>`:''}</td>
+        <td><div class="ak-d">${rs.map(r=>`<span class="${+r.volume>0?'':'z'}" title="${esc(r.kontrak?'Kontrak '+r.kontrak:'')}${r.kendala&&r.kendala!=='none'?' · kendala: '+esc(r.kendala):''}">${dd(r.tanggal)}: <b>${f1(+r.volume)}</b>${multiK&&r.kontrak?` <small class="mono">${esc(String(r.kontrak).split('/')[0])}</small>`:''}</span>`).join('')}</div></td>
+        <td class="r num"><strong>${f1(sum)}</strong><br><span class="hint">${rs.length} hari</span></td></tr>`; }).join('')}</tbody>`
+    :`<tbody><tr><td class="empty">Belum ada input baru dalam ${lbl}${pl?' di PLTU '+esc(pl):''}.</td></tr></tbody>`;
+}
 function renderNotSubmitted(){
   const M=S.M; const t=todayLocal(); const y=new Date(t+'T00:00:00'); y.setDate(y.getDate()-1);
   const h1=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
@@ -436,6 +466,7 @@ function renderRingkasan(){
   const M=S.M, ps=M.plants;
   renderMonth();
   renderYearMonths();
+  renderAktivitas();
   renderNotSubmitted();
   const akum=ps.reduce((a,p)=>a+p.akum,0), tg=ps.reduce((a,p)=>a+p.target,0);
   const proj=ps.reduce((a,p)=>a+p.proj,0), r30=ps.reduce((a,p)=>a+p.r30,0), need=Math.max(0,tg-akum)/M.rem;

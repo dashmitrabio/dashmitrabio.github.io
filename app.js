@@ -599,7 +599,7 @@ function renderPerforma(P){
       const avg=ms.filter(i=>i<M.curM).reduce((s,i)=>s+a[i],0)/full;
       return `<tr class="${cls||''}"><td>${cls?`<span class="pf-k mono">${esc(sub)}</span>`:`<strong>${esc(name)}</strong>`}</td>${ms.map(i=>{ const v=a[i]; const w=v>0?Math.round(12+v/mx*58):0;
         return `<td class="r num pf-c${i===M.curM?' cur':''}" style="${v>0?`--pf:${w}%`:''}" title="${esc(name+(sub?' · '+sub:''))} · ${MONTHS_L[i]}: ${f1(v)} MT${P.do?.[i]&&!cls?'':''}">${v>0?f0(v):'<span class="z">–</span>'}</td>`; }).join('')}
-        <td class="r num tot">${f0(ytd)}</td><td class="r num">${f0(avg)}</td><td class="r num">${cls?'':pct(P.akum>0?ytd/ms.reduce((s,i)=>s+P.monthly[i],0):0)}</td><td class="r">${tr==null?'<span class="hint">–</span>':`<span class="tr ${tr>=0.05?'up':tr<=-0.05?'dn':''}">${tr>=0.05?'▲':tr<=-0.05?'▼':'■'} ${Math.round(Math.abs(tr)*100)}%</span>`}</td></tr>`; };
+        <td class="r num tot">${f0(ytd)}</td><td class="r num">${f0(avg)}</td><td class="r num">${cls?'':pct(P.akum>0?ytd/ms.reduce((s,i)=>s+P.monthly[i],0):0)}</td><td class="r">${tr==null||cls?'<span class="hint">–</span>':`<span class="tr ${tr>=0.05?'up':tr<=-0.05?'dn':''}">${tr>=0.05?'▲':tr<=-0.05?'▼':'■'} ${Math.round(Math.abs(tr)*100)}%</span>`}</td></tr>`; };
     let body='';
     csv.push(['Mitra','Kontrak',...ms.map(i=>MONTHS_L[i]+' 2026'),'Total Apr–'+MONTHS[M.curM]].map(q).join(';'));
     for(const X of xs){ const a=mon(X.byDate); ms.forEach(i=>tot[i]+=a[i]); body+=rowHTML(X.name,'',a);

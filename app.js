@@ -562,11 +562,95 @@ function renderPltu(){
      <td class="r num">${f0(x.s30)} MT</td><td class="r num">${pct(x.share)}</td><td>${spark(x.spark)}</td>
      <td class="r num">${x.lastDate?dLabel(x.lastDate):'—'}</td><td><span class="pill ${PSTAT_C[x.status]}">${PSTAT_L[x.status]}</span></td></tr>`).join('')}</tbody>`;
   renderDailyMatrix(P);
+  renderPerforma(P);
   const iss=M.issues.filter(i=>i.plant===P.name&&i.src!=='Peringatan sistem'&&diffDays(i.end,M.asOf)<=60);
   let h=P.alerts.map(a=>alertHTML(a,false)).join('');
   if(iss.length){ const byCat={}; iss.forEach(i=>{byCat[i.cat]=(byCat[i.cat]||0)+(i.days||1);});
     Object.keys(byCat).filter(c=>c!=='libur').sort((a,b)=>byCat[b]-byCat[a]).slice(0,2).forEach(c=>{ h+=alertHTML({sev:'info',title:`Kendala berulang: ${CATS[c].label}`,detail:`${byCat[c]} hari tercatat dalam 60 hari terakhir.`,act:CATS[c].act.slice(0,3)},false); }); }
   $('#plant-alerts').innerHTML=h||'<p class="empty">Tidak ada peringatan untuk PLTU ini.</p>';
+}
+
+/* ---------- performa pasokan per mitra: bulanan & per kontrak ---------- */
+const PF={mode:'bulan',rinci:false};
+function pfKontrakSeries(P,X){
+  // Map kontrak -> Map(tanggal -> MT). '' = Excel/laporan lama tanpa nomor kontrak.
+  const pa=S.pByKey.get(P.name+'|'+X.name), ks=kontrakOf(pa);
+  const src=X.byK||new Map(), out=new Map();
+  for(const k of ks) out.set(k,new Map());
+  for(const [k,m] of src){ let kk=k; if(kk===''&&ks.length===1) kk=ks[0]; const t=out.get(kk)||new Map(); for(const [d,v] of m) t.set(d,(t.get(d)||0)+v); out.set(kk,t); }
+  if(!src.size&&X.byDate.size){ const kk=ks.length===1?ks[0]:''; const t=out.get(kk)||new Map(); for(const [d,v] of X.byDate) t.set(d,(t.get(d)||0)+v); out.set(kk,t); }
+  return {pa,ks,ser:out};
+}
+function renderPerforma(P){
+  const M=S.M; if(!$('#pf-panel')) return;
+  $('#pf-mode').querySelectorAll('button').forEach(b=>{ b.setAttribute('aria-selected',String(b.dataset.m===PF.mode)); b.onclick=()=>{ PF.mode=b.dataset.m; renderPerforma(curPlant()); }; });
+  $('#pf-rinci').checked=PF.rinci; $('#pf-rinci').onchange=e=>{ PF.rinci=e.target.checked; renderPerforma(curPlant()); };
+  $('#pf-rinci-wrap').hidden=PF.mode!=='bulan';
+  const xs=P.plist.filter(x=>x.ytd>0||kontrakOf(S.pByKey.get(P.name+'|'+x.name)).length);
+  const q=v=>`"${String(v).replace(/"/g,'""')}"`, nn=v=>v==null||v===''?'':String(Math.round(v*1000)/1000).replace('.',',');
+  let csv=[], fname='';
+  if(PF.mode==='bulan'){
+    const ms=[]; for(let i=3;i<=M.curM;i++) ms.push(i);
+    const tot=new Array(12).fill(0);
+    const mon=ser=>{ const a=new Array(12).fill(0); for(const [d,v] of ser) a[+d.slice(5,7)-1]+=v; return a; };
+    const trend=a=>{ const i=M.curM-1, j=M.curM-2; if(j<3||!(a[j]>0)) return null; return (a[i]-a[j])/a[j]; };
+    const full=ms.filter(i=>i<M.curM).length||1;
+    const rowHTML=(name,sub,a,cls)=>{ const mx=Math.max(...ms.map(i=>a[i]),0)||1; const ytd=ms.reduce((s,i)=>s+a[i],0); const tr=trend(a);
+      const avg=ms.filter(i=>i<M.curM).reduce((s,i)=>s+a[i],0)/full;
+      return `<tr class="${cls||''}"><td>${cls?`<span class="pf-k mono">${esc(sub)}</span>`:`<strong>${esc(name)}</strong>`}</td>${ms.map(i=>{ const v=a[i]; const w=v>0?Math.round(12+v/mx*58):0;
+        return `<td class="r num pf-c${i===M.curM?' cur':''}" style="${v>0?`--pf:${w}%`:''}" title="${esc(name+(sub?' · '+sub:''))} · ${MONTHS_L[i]}: ${f1(v)} MT${P.do?.[i]&&!cls?'':''}">${v>0?f0(v):'<span class="z">–</span>'}</td>`; }).join('')}
+        <td class="r num tot">${f0(ytd)}</td><td class="r num">${f0(avg)}</td><td class="r num">${cls?'':pct(P.akum>0?ytd/ms.reduce((s,i)=>s+P.monthly[i],0):0)}</td><td class="r">${tr==null?'<span class="hint">–</span>':`<span class="tr ${tr>=0.05?'up':tr<=-0.05?'dn':''}">${tr>=0.05?'▲':tr<=-0.05?'▼':'■'} ${Math.round(Math.abs(tr)*100)}%</span>`}</td></tr>`; };
+    let body='';
+    csv.push(['Mitra','Kontrak',...ms.map(i=>MONTHS_L[i]+' 2026'),'Total Apr–'+MONTHS[M.curM]].map(q).join(';'));
+    for(const X of xs){ const a=mon(X.byDate); ms.forEach(i=>tot[i]+=a[i]); body+=rowHTML(X.name,'',a);
+      csv.push([X.name,'',...ms.map(i=>nn(a[i])),nn(ms.reduce((s,i)=>s+a[i],0))].map(q).join(';'));
+      const {ser}=pfKontrakSeries(P,X);
+      if(PF.rinci&&ser.size>1) for(const [k,sr] of ser){ const b=mon(sr); if(!ms.some(i=>b[i]>0)) continue; body+=rowHTML(X.name,k===''?'belum terinci (Excel/lama)':k,b,'sub');
+        csv.push([X.name,k||'belum terinci',...ms.map(i=>nn(b[i])),nn(ms.reduce((s,i)=>s+b[i],0))].map(q).join(';')); } }
+    const doA=ms.map(i=>+(P.do?.[i])||0);
+    $('#tbl-pf').className='pf-bulan';
+    $('#tbl-pf').innerHTML=`<thead><tr><th>Mitra</th>${ms.map(i=>`<th class="r${i===M.curM?' cur':''}">${MONTHS[i]}${i===M.curM?'*':''}</th>`).join('')}<th class="r">Total</th><th class="r" title="Rata-rata bulan penuh">Rata²/bln</th><th class="r" title="Porsi terhadap total PLTU Apr s/d sekarang">Porsi</th><th class="r" title="${MONTHS_L[Math.max(0,M.curM-1)]} dibanding ${MONTHS_L[Math.max(0,M.curM-2)]}">Tren</th></tr></thead>
+      <tbody>${body||'<tr><td class="empty">Belum ada pasokan.</td></tr>'}</tbody>
+      <tfoot><tr><td>Total PLTU</td>${ms.map(i=>`<td class="r num">${f0(tot[i])}</td>`).join('')}<td class="r num">${f0(ms.reduce((s,i)=>s+tot[i],0))}</td><td colspan="3"></td></tr>
+      <tr class="do"><td>DO</td>${ms.map((i,j)=>`<td class="r num">${doA[j]?f0(doA[j]):'–'}</td>`).join('')}<td class="r num">${f0(doA.reduce((a,b)=>a+b,0))}</td><td colspan="3"></td></tr>
+      <tr class="do"><td>% DO</td>${ms.map((i,j)=>{ const r=doA[j]?tot[i]/doA[j]:null; return `<td class="r num ${r==null?'':r>=1?'ok':i===M.curM?'':'bad'}">${r==null?'–':Math.round(r*100)+'%'}</td>`; }).join('')}<td colspan="4"></td></tr></tfoot>`;
+    $('#pf-sub').textContent=`MT per bulan, April s/d ${MONTHS_L[M.curM]} 2026 · *bulan berjalan s/d ${dLabel(M.asOf)}`;
+    $('#pf-note').innerHTML=`Warna sel makin pekat = makin besar dibanding bulan lain mitra yang sama. Tren = ${MONTHS_L[Math.max(0,M.curM-1)]} dibanding ${MONTHS_L[Math.max(0,M.curM-2)]}. Januari–Maret tidak dirinci per mitra (hanya total PLTU di sheet Rekap).`;
+    fname=`Performa bulanan mitra ${P.name} 2026.csv`;
+  } else {
+    const canEdit=isMgr()&&!S.preview; const t=M.asOf; const rows=[];
+    for(const X of xs){ const {pa,ks,ser}=pfKontrakSeries(P,X);
+      const keys=[...new Set([...ks,...ser.keys()])].filter(k=>k!==''||[...(ser.get('')||new Map()).values()].some(v=>v>0));
+      for(const k of keys){ const sr=ser.get(k)||new Map(); const info=pa?S.ki?.get(pa.id+'|'+k):null;
+        const from=info?.mulai||'2026-01-01', to=info?.selesai||'2026-12-31';
+        let real=0,days=0,l30=0,last=null,first=null; for(const [d,v] of sr){ if(d<from||d>to) continue; real+=v; if(v>0){ days++; if(!last||d>last) last=d; if(!first||d<first) first=d; } if(d>addDays(t,-30)) l30+=v; }
+        rows.push({X,pa,k,info,real,days,l30,last,first,multi:ks.length>1,noK:!ks.length}); } }
+    const st=r=>{ const vol=+r.info?.volume||0; if(!vol) return null; const p=r.real/vol; let need=null, sisaH=null;
+      if(r.info?.selesai&&r.real<vol){ sisaH=Math.max(1,diffDays(t,r.info.selesai)); need=(vol-r.real)/sisaH; } return {vol,p,need,sisaH}; };
+    $('#tbl-pf').className='pf-kontrak';
+    $('#tbl-pf').innerHTML=`<thead><tr><th>Mitra · kontrak</th><th class="r">Volume kontrak</th><th>Periode</th><th>Realisasi terhadap volume kontrak</th><th class="r">Sisa</th><th class="r" title="Hari dengan pengiriman">Hari kirim</th><th class="r" title="Rata-rata per hari kirim">Rata²/hari</th><th class="r">30 hari</th><th class="r">Terakhir</th><th class="r" title="Kebutuhan per hari agar volume terpenuhi sebelum periode berakhir">Butuh/hari</th>${canEdit?'<th></th>':''}</tr></thead><tbody>${rows.map((r,i)=>{ const s_=st(r); const lam=r.k==='';
+      const bar=s_?`<div class="pfbar" title="${pct(s_.p)} dari ${f0(s_.vol)} MT"><i style="width:${Math.min(100,s_.p*100)}%" class="${s_.p>=1?'ok':''}"></i><span>${f0(r.real)} MT · ${pct(s_.p)}</span></div>`:`<span class="num">${f0(r.real)} MT</span>`;
+      const per=lam?'<span class="hint">–</span>':canEdit?`<input type="date" data-f="mulai" value="${esc(r.info?.mulai||'')}" aria-label="Mulai kontrak"> – <input type="date" data-f="selesai" value="${esc(r.info?.selesai||'')}" aria-label="Akhir kontrak">`:(r.info?.mulai||r.info?.selesai?`${r.info?.mulai?dLabel(r.info.mulai):'…'} – ${r.info?.selesai?dLabel(r.info.selesai):'…'}`:'<span class="hint">–</span>');
+      const vol=lam?'<span class="hint">–</span>':canEdit?`<input data-f="volume" inputmode="decimal" placeholder="MT" value="${r.info?.volume!=null?esc(fmtIn(r.info.volume)):''}" aria-label="Volume kontrak (MT)">`:(r.info?.volume?f0(+r.info.volume):'<span class="hint">–</span>');
+      return `<tr data-i="${i}" class="${lam?'lama':''}"><td><strong>${esc(r.X.name)}</strong><br><span class="mono hint">${lam?(r.noK?'nomor kontrak belum terdaftar':'belum terinci (Excel / laporan lama)'):esc(r.k)}</span></td><td class="r">${vol}</td><td class="pf-per">${per}</td><td>${bar}</td>
+        <td class="r num">${s_?f0(Math.max(0,s_.vol-r.real)):'–'}</td><td class="r num">${r.days}</td><td class="r num">${r.days?f1(r.real/r.days):'–'}</td><td class="r num">${f0(r.l30)}</td><td class="r num">${r.last?dLabel(r.last):'–'}</td>
+        <td class="r num">${s_?.need?`<b class="${r.l30/30<s_.need?'bad':''}">${f1(s_.need)}</b><br><span class="hint">${s_.sisaH} hari lagi</span>`:s_&&s_.p>=1?'<span class="tr up">terpenuhi</span>':'–'}</td>${canEdit?`<td>${lam?'':'<button type="button" class="btn sm" data-save hidden>Simpan</button>'}</td>`:''}</tr>`; }).join('')||'<tr><td class="empty">Belum ada kontrak / pasokan.</td></tr>'}</tbody>`;
+    if(canEdit) $('#tbl-pf').querySelectorAll('tbody tr[data-i]').forEach(tr=>{ const r=rows[+tr.dataset.i]; const btn=tr.querySelector('[data-save]'); if(!btn) return;
+      tr.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{ btn.hidden=false; });
+      btn.onclick=async()=>{ const g=f=>tr.querySelector(`[data-f=${f}]`).value.trim(); const v=parseNum(g('volume'));
+        if(v!=null&&(isNaN(v)||v<0)){ toast('Volume kontrak harus angka'); return; }
+        if(g('mulai')&&g('selesai')&&g('selesai')<g('mulai')){ toast('Tanggal akhir sebelum tanggal mulai'); return; }
+        btn.disabled=true; const row={partner_id:r.pa.id,kontrak:r.k,volume:v,mulai:g('mulai')||null,selesai:g('selesai')||null,updated_at:new Date().toISOString()};
+        const {error}=await S.sb.from('kontrak_info').upsert(row,{onConflict:'partner_id,kontrak'}); btn.disabled=false;
+        if(error){ toast(errMsg(error)); return; } S.ki.set(r.pa.id+'|'+r.k,row); toast('Data kontrak disimpan'); renderPerforma(curPlant()); }; });
+    csv.push(['Mitra','Kontrak','Volume kontrak (MT)','Mulai','Selesai','Realisasi (MT)','% volume','Sisa (MT)','Hari kirim','Rata2/hari kirim','30 hari terakhir','Terakhir kirim'].map(q).join(';'));
+    for(const r of rows){ const s_=st(r); csv.push([r.X.name,r.k||'belum terinci',nn(r.info?.volume),r.info?.mulai||'',r.info?.selesai||'',nn(r.real),s_?Math.round(s_.p*100)+'%':'',s_?nn(Math.max(0,s_.vol-r.real)):'',r.days,r.days?nn(r.real/r.days):'',nn(r.l30),r.last||''].map(q).join(';')); }
+    $('#pf-sub').textContent=`Realisasi per nomor kontrak dalam periode kontrak (bila diisi) · data s/d ${dLabel(M.asOf)}`;
+    $('#pf-note').innerHTML=(canEdit?'Isi <b>volume kontrak</b> dan <b>periode</b> sekali saja per kontrak, lalu klik Simpan: persentase, sisa, dan kebutuhan per hari dihitung otomatis. ':'')+'Mitra dengan satu kontrak: data Excel ikut dihitung ke kontrak itu. Mitra dengan beberapa kontrak: data Excel/laporan lama tanpa nomor kontrak tampil terpisah sebagai "belum terinci". <b class="bad">Merah</b> pada Butuh/hari = laju 30 hari terakhir di bawah kebutuhan.';
+    fname=`Performa per kontrak ${P.name} 2026.csv`;
+  }
+  $('#pf-csv').onclick=()=>{ const blob=new Blob(['﻿'+csv.join('\r\n')],{type:'text/csv;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); };
+  $('#pf-title').textContent='Performa pasokan per mitra — PLTU '+P.name;
 }
 
 /* ---------- input tabel bulanan ---------- */
@@ -1468,6 +1552,7 @@ async function fetchAll(table,select,orders){
   return out;
 }
 const must=async p=>{ const {data,error}=await p; if(error) throw error; return data; };
+async function loadKi(){ const r=await S.sb.from('kontrak_info').select('*'); S.ki=new Map((r.error?[]:r.data||[]).map(x=>[x.partner_id+'|'+x.kontrak,x])); }
 async function loadManager(){
   const [plants,partners,rows,cat,tl,profiles,akses,req,ann,pics,kb]=await Promise.all([
     must(S.sb.from('plants').select('*').order('urut')), fetchAll('partners','*',['id']), fetchAll('realisasi','*',['tanggal','partner_id','kontrak']),
@@ -1477,6 +1562,7 @@ async function loadManager(){
     (async()=>{ const r=await S.sb.from('pic_tambahan').select('*').order('created_at'); return r.data||[]; })(),
     (async()=>{ const r=await S.sb.from('kontrak_baru').select('*').order('created_at'); return r.data||[]; })()]);
   Object.assign(S,{plantsRaw:plants,partnersRaw:partners,rows,catatan:cat,profiles,akses,req,ann,pics,kb});
+  await loadKi();
   S.plantOrder=Object.fromEntries(plants.map((p,i)=>[p.name,i]));
   S.followups=new Map(tl.map(t=>[t.issue_id,t]));
   S.pById=new Map(partners.map(p=>[p.id,p])); S.pByKey=new Map(partners.map(p=>[p.plant+'|'+p.name,p]));
@@ -1490,7 +1576,7 @@ async function loadMitra(){
     must(S.sb.from('permintaan').select('*').eq('user_id',S.uid).maybeSingle()), (async()=>{ const a=await S.sb.rpc('katalog_lengkap'); if(!a.error&&a.data) return a.data; return must(S.sb.rpc('katalog')); })(),
     (async()=>{ const r=await S.sb.from('pic_tambahan').select('*').order('created_at'); return r.data||[]; })(),
     (async()=>{ const r=await S.sb.from('kontrak_baru').select('*').order('created_at'); return r.data||[]; })()]);
-  S.my.pics=pics; S.my.kb=kb;
+  S.my.pics=pics; S.my.kb=kb; await loadKi();
   S.my.partners=S.role==='mitra'?partners:[]; S.my.rows=rows; S.my.umpan=umpan; S.my.req=req; S.katalog=kat; S.ann=ann;
   S.my.pct=Object.fromEntries((prog||[]).filter(x=>x.pct!=null).map(x=>[x.plant,+x.pct]));
   S.plantOrder=Object.fromEntries([...new Set(kat.map(k=>k.plant))].map((p,i)=>[p,i]));

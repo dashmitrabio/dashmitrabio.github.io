@@ -742,6 +742,19 @@ function initCari(){ if(S.cariInit) return; S.cariInit=true;
     if((e.key==='/'&&!typing)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){ e.preventDefault(); if(!$('#dlg-cari').open) openCari(); } });
 }
 
+/* ---- jenis biomassa (pendaftaran) ---- */
+const JENIS_OPS=[['WC','Woodchip'],['CS','Cangkang Sawit'],['SD','Sawdust'],['PTK','Pellet Tandan Kosong']];
+const JENIS_L=Object.fromEntries(JENIS_OPS);
+const jenisLabel=j=>String(j||'').split('/').map(x=>JENIS_L[x.trim()]||x.trim()).filter(Boolean).join(', ');
+function jnRender(box,sel){ const set=new Set(sel||[]); const lain=[...set].filter(x=>!JENIS_L[x]);
+box.innerHTML=JENIS_OPS.map(([c,l])=>`<label class="jn"><input type="checkbox" value="${c}" ${set.has(c)?'checked':''}> ${l}</label>`).join('')+
+    `<label class="jn"><input type="checkbox" value="__lain" ${lain.length?'checked':''}> Lainnya</label><input class="jn-lain" maxlength="60" placeholder="Tulis jenis lain, pisahkan dengan koma (mis. Sekam padi)" value="${esc(lain.join(', '))}" ${lain.length?'':'hidden'} aria-label="Jenis biomassa lainnya">`;
+const cb=box.querySelector('input[value="__lain"]'), inp=box.querySelector('.jn-lain'); cb.onchange=()=>{ inp.hidden=!cb.checked; if(cb.checked) inp.focus(); }; }
+function jnPack(box){ const out=[...box.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value).filter(v=>v!=='__lain');
+const cb=box.querySelector('input[value="__lain"]'); if(cb?.checked) box.querySelector('.jn-lain').value.split(/[,;/]/).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x.length>=2).forEach(x=>{ const hit=JENIS_OPS.find(([c,l])=>l.toLowerCase()===x.toLowerCase()||c.toLowerCase()===x.toLowerCase()); out.push(hit?hit[0]:x.slice(0,40)); });
+return [...new Set(out)]; }
+function jnLainKosong(box){ const cb=box.querySelector('input[value="__lain"]'); return cb?.checked&&!box.querySelector('.jn-lain').value.trim(); }
+
 /* ---------- sebaran jenis biomassa ---------- */
 const JN_COL={CS:'#c98a1b',WC:'#2e7d4f',SD:'#8a5a3b',PTK:'#7b5ea7','SD/WC':'#3c8d93'};
 const JN_ORDER=['CS','WC','SD','PTK','SD/WC'];
@@ -1778,19 +1791,7 @@ function initLogin(){
       return fail(free===true?`Nama pengguna <strong>${esc(nama)}</strong> belum terdaftar. Periksa ejaannya, atau <a href="#">daftar akun baru</a>.`:'Password salah. Coba lagi, atau minta manager PLN EPI Kalimantan mereset password Anda.'); }
     fail(/rate|many/i.test(error.message)?'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.':esc(error.message)); };
 
-  /* ---- jenis biomassa (pendaftaran) ---- */
-const JENIS_OPS=[['WC','Woodchip'],['CS','Cangkang Sawit'],['SD','Sawdust'],['PTK','Pellet Tandan Kosong']];
-const JENIS_L=Object.fromEntries(JENIS_OPS);
-const jenisLabel=j=>String(j||'').split('/').map(x=>JENIS_L[x.trim()]||x.trim()).filter(Boolean).join(', ');
-function jnRender(box,sel){ const set=new Set(sel||[]); const lain=[...set].filter(x=>!JENIS_L[x]);
-  box.innerHTML=JENIS_OPS.map(([c,l])=>`<label class="jn"><input type="checkbox" value="${c}" ${set.has(c)?'checked':''}> ${l}</label>`).join('')+
-    `<label class="jn"><input type="checkbox" value="__lain" ${lain.length?'checked':''}> Lainnya</label><input class="jn-lain" maxlength="60" placeholder="Tulis jenis lain, pisahkan dengan koma (mis. Sekam padi)" value="${esc(lain.join(', '))}" ${lain.length?'':'hidden'} aria-label="Jenis biomassa lainnya">`;
-  const cb=box.querySelector('input[value="__lain"]'), inp=box.querySelector('.jn-lain'); cb.onchange=()=>{ inp.hidden=!cb.checked; if(cb.checked) inp.focus(); }; }
-function jnPack(box){ const out=[...box.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value).filter(v=>v!=='__lain');
-  const cb=box.querySelector('input[value="__lain"]'); if(cb?.checked) box.querySelector('.jn-lain').value.split(/[,;/]/).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x.length>=2).forEach(x=>{ const hit=JENIS_OPS.find(([c,l])=>l.toLowerCase()===x.toLowerCase()||c.toLowerCase()===x.toLowerCase()); out.push(hit?hit[0]:x.slice(0,40)); });
-  return [...new Set(out)]; }
-function jnLainKosong(box){ const cb=box.querySelector('input[value="__lain"]'); return cb?.checked&&!box.querySelector('.jn-lain').value.trim(); }
-/* ---- daftar ---- */
+  /* ---- daftar ---- */
   const se=$('#signup-err'); let userEdited=false;
   $('#s-user').oninput=()=>{ userEdited=true; };
   $('#s-co').oninput=()=>{ if(!userEdited){ const v=$('#s-co').value.replace(/\s+/g,' ').trim(); $('#s-user').value=v.length>40?v.slice(0,40).trim():v; } };

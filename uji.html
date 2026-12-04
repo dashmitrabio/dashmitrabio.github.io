@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Realisasi Mitra Kalimantan 2026</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230e6b5a'/%3E%3Cpath d='M5 19c0-8 5-13 14-14-1 9-6 14-14 14z' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+html{color-scheme:light}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font-size:14px}
+img{max-width:100%}
+
+/* Layout: sticky header with tabs → summary-before-detail panels; one 1240px column, cards only for things that need separating */
+:root{
+  --bg:#f3f5f2; --surface:#ffffff; --surface-2:#eaefeb; --ink:#14201b; --ink-2:#47554f; --muted:#76837d;
+  --line:#dbe2dc; --axis:#c3cbc5; --accent:#0e6b5a; --accent-ink:#ffffff; --accent-soft:#dcece6;
+  --bar:#1f7a68; --bar-2:#9cc9bc; --ref:#14201b; --proj:#76837d;
+  --good:#0ca30c; --good-ink:#006300; --warn:#fab219; --warn-ink:#8a5a00; --serious:#ec835a; --crit:#d03b3b; --crit-ink:#b22d2d;
+  --good-bg:#e4f4e2; --warn-bg:#fdf1d4; --crit-bg:#fbe4e2; --info-bg:#e5eef8; --info-ink:#245a9c;
+  --sea:#dde8ea; --land:#fbfcf9; --land-2:#cfd8d2; --coast:#9fb2ab; --border:#6d7f78; --sea-ink:#7b959a;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1412; --surface:#151d1a; --surface-2:#1c2723; --ink:#e7eee9; --ink-2:#b2bfb9; --muted:#85938d;
+  --line:#26322d; --axis:#34423c; --accent:#47b49b; --accent-ink:#06120e; --accent-soft:#1b3a32;
+  --bar:#3fae95; --bar-2:#2b5f53; --ref:#e7eee9; --proj:#85938d;
+  --good-ink:#3cc23c; --warn-ink:#fab219; --crit-ink:#f07070;
+  --good-bg:#16301a; --warn-bg:#352a10; --crit-bg:#3a1a1a; --info-bg:#172a40; --info-ink:#8fb8ec;
+  --sea:#0f2024; --land:#1e2a26; --land-2:#18221f; --coast:#3a4c46; --border:#7d8f88; --sea-ink:#557177; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1412; --surface:#151d1a; --surface-2:#1c2723; --ink:#e7eee9; --ink-2:#b2bfb9; --muted:#85938d;
+  --line:#26322d; --axis:#34423c; --accent:#47b49b; --accent-ink:#06120e; --accent-soft:#1b3a32;
+  --bar:#3fae95; --bar-2:#2b5f53; --ref:#e7eee9; --proj:#85938d;
+  --good-ink:#3cc23c; --warn-ink:#fab219; --crit-ink:#f07070;
+  --good-bg:#16301a; --warn-bg:#352a10; --crit-bg:#3a1a1a; --info-bg:#172a40; --info-ink:#8fb8ec;
+  --sea:#0f2024; --land:#1e2a26; --land-2:#18221f; --coast:#3a4c46; --border:#7d8f88; --sea-ink:#557177; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);font-stretch:85%;text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:20px;font-weight:750}
+h2{font-size:18px;font-weight:700}
+h3{font-size:15px;font-weight:700}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--f-mono);font-size:12px}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}
+.mark{width:34px;height:34px;border-radius:8px;background:var(--accent);display:grid;place-items:center;flex:none}
+.mark svg{width:20px;height:20px}
+.brand p{margin:0;color:var(--ink-2);font-size:12px}
+.asof{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:12px;color:var(--ink-2);flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--muted)}
+.dot.on{background:var(--good)} .dot.off{background:var(--crit)} .dot.wait{background:var(--warn)}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{padding:10px 14px;text-decoration:none;color:var(--ink-2);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs a[aria-current="page"]{color:var(--ink);border-color:var(--accent)}
+nav.tabs a:hover{color:var(--ink)}
+nav.tabs .badge{margin-left:6px}
+
+main{padding-block:20px 48px}
+section.view{display:grid;gap:20px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.panel-head p{margin:0;color:var(--muted);font-size:12px}
+.grid-2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+.grid-2e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:900px){.grid-2,.grid-2e{grid-template-columns:minmax(0,1fr)}}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--surface);padding:14px 16px;display:grid;gap:4px;align-content:start}
+.kpi .v{font-family:var(--f-display);font-stretch:85%;font-size:28px;font-weight:750;line-height:1.1}
+.kpi .v small{font-size:14px;font-weight:600;color:var(--ink-2);margin-left:4px}
+.kpi .s{font-size:12px;color:var(--ink-2)}
+.meter{height:6px;border-radius:3px;background:var(--surface-2);position:relative;overflow:visible;margin-top:6px}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--bar)}
+.meter b{position:absolute;top:-3px;width:2px;height:12px;background:var(--ref)}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.aman,.pill.good{background:var(--good-bg);color:var(--good-ink)}
+.pill.waspada,.pill.warning{background:var(--warn-bg);color:var(--warn-ink)}
+.pill.kritis,.pill.critical{background:var(--crit-bg);color:var(--crit-ink)}
+.pill.info,.pill.nonaktif{background:var(--surface-2);color:var(--ink-2)}
+.pill.selesai{background:var(--good-bg);color:var(--good-ink)}
+.pill.proses{background:var(--info-bg);color:var(--info-ink)}
+.pill.open{background:var(--crit-bg);color:var(--crit-ink)}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--crit);color:#fff;font-size:11px;font-weight:700}
+.chip{display:inline-block;padding:1px 8px;border-radius:4px;background:var(--surface-2);color:var(--ink-2);font-size:12px;font-weight:600}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;margin:0 -16px;padding:0 16px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.r,th.r{text-align:right}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:var(--surface-2)}
+tbody tr:last-child td{border-bottom:none}
+.prog{display:grid;gap:3px;min-width:120px}
+/* rekap bulan berjalan: satu bar = DO, isi = realisasi */
+.dobar{position:relative;height:22px;border-radius:5px;background:var(--bar-2);overflow:hidden;min-width:180px}
+.dobar .real{position:absolute;inset:0 auto 0 0;background:var(--bar);border-radius:5px 0 0 5px}
+.dobar .over{position:absolute;inset:0 auto 0 auto;background:var(--warn);}
+.dobar .exp{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ref)}
+.dobar .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none}
+.dobar .lbl span:first-child{color:#fff;text-shadow:0 0 2px rgba(0,0,0,.35)}
+.dobar .lbl span:last-child{color:var(--ink)}
+.sw.do{background:var(--bar-2)} .sw.ov{background:var(--warn)} .sw.exp{width:2px;height:14px;background:var(--ref)}
+#tbl-month td{white-space:nowrap}
+#tbl-month td.barcell{width:42%;min-width:220px}
+#tbl-month tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.prog .meter{margin-top:0}
+
+/* charts */
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{font-family:var(--f-body);font-size:11px;fill:var(--muted)}
+.chart .lbl{fill:var(--ink-2);font-weight:600}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:10px;border-radius:2px;background:var(--bar);display:inline-block}
+.sw.line{height:2px;background:var(--ref)}
+.sw.dash{height:0;border-top:2px dashed var(--proj);background:none}
+.sw.avg{height:2px;background:var(--crit)}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--surface);padding:8px 10px;border-radius:6px;font-size:12px;line-height:1.45;max-width:240px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+#tip b{font-weight:700}
+
+/* plant chips */
+.plant-pick{display:flex;gap:6px;flex-wrap:wrap}
+.plant-pick button{border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.plant-pick button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.plant-pick button .dot{width:7px;height:7px}
+
+/* alerts */
+.alerts{display:grid;gap:10px}
+.alert{border:1px solid var(--line);border-left-width:4px;border-radius:6px;padding:12px 14px;display:grid;gap:6px;background:var(--surface)}
+.alert.critical{border-left-color:var(--crit)}
+.alert.warning{border-left-color:var(--warn)}
+.alert.info{border-left-color:var(--axis)}
+.alert.good{border-left-color:var(--good)}
+.alert-h{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.alert-h strong{font-weight:700}
+.alert p{margin:0;color:var(--ink-2);font-size:13px}
+.alert ul{margin:2px 0 0;padding-left:18px;font-size:13px;display:grid;gap:2px}
+.alert .meta{font-size:12px;color:var(--muted)}
+
+/* forms */
+form.entry{display:grid;gap:14px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.fields{grid-template-columns:minmax(0,1fr)}}
+.field{display:grid;gap:4px;min-width:0}
+.field.full{grid-column:1/-1}
+label{font-size:12px;font-weight:600;color:var(--ink-2)}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--axis);border-radius:6px;background:var(--surface);min-width:0}
+textarea{resize:vertical;min-height:64px}
+input[readonly]{background:var(--surface-2)}
+.hint{font-size:12px;color:var(--muted)}
+.err{font-size:12px;color:var(--crit-ink);font-weight:600}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent);}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn.danger{border-color:var(--crit);color:var(--crit-ink);background:transparent}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.notice{padding:10px 12px;border-radius:6px;background:var(--info-bg);color:var(--info-ink);font-size:13px}
+.notice.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.checklist{display:grid;gap:0}
+.checklist div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.checklist div:last-child{border-bottom:none}
+.checklist .no{color:var(--crit-ink);font-weight:600}
+.checklist .yes{color:var(--good-ink);font-weight:600}
+
+/* issues */
+.filters{display:flex;gap:10px;flex-wrap:wrap}
+.filters select{width:auto;min-width:150px}
+.issues{display:grid;gap:10px}
+.issue{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:var(--surface);display:grid;gap:8px}
+.issue-h{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.issue-h .when{margin-left:auto;font-size:12px;color:var(--muted)}
+.issue p{margin:0}
+.issue details summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent)}
+.issue details ul{margin:6px 0 0;padding-left:18px;font-size:13px}
+.fu{display:grid;grid-template-columns:150px 1fr;gap:8px;margin-top:4px}
+@media (max-width:560px){.fu{grid-template-columns:1fr}}
+.fu-view{font-size:13px;color:var(--ink-2);background:var(--surface-2);padding:8px 10px;border-radius:6px}
+.catbars{display:grid;gap:6px}
+.catbars div{display:grid;grid-template-columns:130px 1fr 34px;gap:8px;align-items:center;font-size:12px}
+.catbars i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--bar)}
+
+/* map */
+.map{position:relative;border-radius:6px;overflow:hidden;background:var(--sea)}
+.map svg{display:block;width:100%;height:auto}
+.map .prov{font-family:var(--f-display);font-stretch:80%;font-size:15px;font-weight:600;fill:var(--muted);letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.map .cty{font-family:var(--f-display);font-stretch:80%;font-size:14px;font-weight:600;fill:var(--muted);letter-spacing:.2em;opacity:.6}
+.map .seat{font-family:var(--f-body);font-size:14px;font-style:italic;fill:var(--sea-ink)}
+.map .mk{cursor:pointer}
+.map .mk text{font-family:var(--f-body);font-size:15px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:5px;stroke-linejoin:round}
+.map .mk text.sub{font-size:13px;font-weight:500;fill:var(--ink-2)}
+.map .mk:hover .ring,.map .mk:focus .ring{stroke:var(--ink);stroke-width:3}
+.map .mk:focus{outline:none}
+.map-legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--ink-2);margin-top:10px}
+.coord-tbl input{width:96px;padding:5px 8px}
+@media (max-width:560px){.map .mk text{font-size:30px;stroke-width:8px}.map .mk text.sub{display:none}.map .prov{font-size:24px}.map .cty,.map .seat{display:none}}
+.ai-out{font-size:13px;line-height:1.6;color:var(--ink)}
+.ai-out h4{font-family:var(--f-display);font-stretch:85%;font-size:14px;margin:12px 0 4px}
+.ai-out ul{margin:0;padding-left:18px}
+.ai-out p{margin:4px 0}
+.empty{color:var(--muted);font-size:13px;padding:16px 0}
+footer{color:var(--muted);font-size:12px;padding-block:0 32px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:6px;font-weight:600;z-index:60}
+@media (prefers-reduced-motion:no-preference){.btn,.plant-pick button{transition:background .15s,color .15s}}
+/* roles */
+.role-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12px}
+.preview-bar{background:var(--warn-bg);color:var(--warn-ink);font-size:13px;font-weight:600}
+.preview-bar .wrap{display:flex;gap:12px;align-items:center;padding-block:8px;flex-wrap:wrap}
+.hero-m{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end}
+.hero-m h2{font-size:26px}
+.hero-m p{margin:4px 0 0;color:var(--ink-2)}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:6px}
+.days span{height:28px;border-radius:4px;background:var(--crit-bg);display:grid;place-items:center;font-size:10px;color:var(--crit-ink);font-weight:600}
+.days span.ok{background:var(--good-bg);color:var(--good-ink)}
+.days span.kd{background:var(--warn-bg);color:var(--warn-ink)}
+.center-card{max-width:620px;margin:24px auto;display:grid;gap:16px}
+.ann{border-left:3px solid var(--accent);padding:4px 0 4px 12px;display:grid;gap:2px}
+.ann p{margin:0;font-size:13px;color:var(--ink-2);white-space:pre-wrap}
+.ann .meta{font-size:12px;color:var(--muted)}
+.acc-row td{vertical-align:top}
+.acc-row select,.acc-row input{min-width:150px}
+.steps{margin:0;padding-left:20px;display:grid;gap:6px;font-size:13px;color:var(--ink-2)}
+.mng{display:grid;gap:12px;padding:6px 0}
+.appr{display:grid;gap:6px;min-width:260px}
+.appr-row{display:flex;gap:8px;align-items:center}
+.appr-row label{flex:0 0 140px;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink);white-space:nowrap}
+.appr-row label input{flex:none;width:auto;min-width:0}
+.appr-row select{flex:1;width:auto;font-size:13px;padding:4px 6px}
+.pic-list{display:grid;gap:8px;margin-bottom:16px}
+.pic{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.pic .who{min-width:0}
+.pic .who strong{display:block}
+.pic .act{display:flex;gap:6px;flex-wrap:wrap}
+.pic form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;width:100%;align-items:end}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:8px;background:var(--surface-2);margin-bottom:14px}
+.seg button{border:0;background:transparent;color:var(--ink-2);font:inherit;font-weight:600;font-size:13px;padding:7px 14px;border-radius:6px;cursor:pointer}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.bulk-tools{display:grid;grid-template-columns:160px 200px 1fr;gap:12px;align-items:end;margin-bottom:12px}
+.bulk-tools .hint{margin:0}
+@media (max-width:700px){.bulk-tools{grid-template-columns:1fr 1fr}.bulk-tools .hint{grid-column:1/-1}}
+kbd{font:inherit;font-size:11px;padding:0 4px;border:1px solid var(--line);border-radius:3px}
+#tbl-bulk{min-width:640px}
+#tbl-bulk td{padding:3px 6px;vertical-align:middle}
+#tbl-bulk th{position:sticky;top:0;background:var(--surface);z-index:1}
+#tbl-bulk input,#tbl-bulk select{padding:5px 7px;font-size:13px;min-width:0}
+#tbl-bulk td.c-vol,#tbl-bulk td.c-rit{text-align:right;width:1%}
+#tbl-bulk td.c-day,#tbl-bulk td.c-kend{width:1%}
+#tbl-bulk .c-vol input{width:92px;text-align:right;font-variant-numeric:tabular-nums}
+#tbl-bulk .c-rit input{width:64px;text-align:right}
+#tbl-bulk .c-kend select{width:150px}
+#tbl-bulk .c-ket input{width:100%;min-width:170px}
+#tbl-bulk .c-day{white-space:nowrap;font-variant-numeric:tabular-nums}
+#tbl-bulk .c-day small{color:var(--muted);margin-left:4px}
+#tbl-bulk tr.wk .c-day{color:var(--muted)}
+#tbl-bulk tr.dirty td{background:var(--accent-soft)}
+#tbl-bulk tr.bad td{background:var(--crit-bg)}
+#tbl-bulk tr.fut{opacity:.45}
+#tbl-bulk tfoot td{font-weight:700;padding:8px 6px;border-top:2px solid var(--line)}
+.src{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.src.excel{background:var(--info-bg);color:var(--info-ink)} .src.online{background:var(--good-bg);color:var(--good-ink)}
+.bulk-bar{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0 2px;margin-top:8px;background:var(--surface);border-top:1px solid var(--line);z-index:2}
+.bulk-bar.has #b-status{color:var(--ink);font-weight:600}
+.grid-2.solo{grid-template-columns:minmax(0,1fr)}
+.pw{position:relative}
+.pw input{padding-right:64px}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--accent);font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:4px 6px}
+#v-login .seg{display:flex}
+#v-login .seg button{flex:1}
+.ym-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ym-head select{width:auto;min-width:200px}
+#tbl-ym td,#tbl-ym th{white-space:nowrap}
+#tbl-ym tr.cur td{background:var(--accent-soft)}
+#tbl-ym tr.fut td{color:var(--muted)}
+#tbl-ym tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.mbar{display:inline-block;vertical-align:middle;width:90px;height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-left:8px}
+.mbar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.mbar.run i{background:var(--warn)}
+.mbar.ok i{background:var(--good)}
+.mbar.bad i{background:var(--crit)}
+.via{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;white-space:nowrap;margin-left:6px}
+.via.kontrak{background:var(--good-bg);color:var(--good-ink)} .via.nama,.via.singkatan{background:var(--info-bg);color:var(--info-ink)}
+.via.mirip{background:var(--warn-bg);color:var(--warn-ink)} .via.none{background:var(--surface-2);color:var(--muted)}
+.appr-row{flex-wrap:wrap}
+#tbl-induk td{vertical-align:top}
+#tbl-induk input{font-size:13px;padding:5px 7px;min-width:180px}
+#tbl-induk tr.dirty td{background:var(--accent-soft)}
+.gb{display:grid;gap:6px;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);white-space:normal;max-width:340px}
+.gb input{min-width:0}
+.dm-wrap{max-height:640px;overflow:auto}
+#tbl-dm{font-size:11.5px;width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+#tbl-dm th,#tbl-dm td{white-space:nowrap;padding:2px 6px;line-height:1.5;border-bottom:none}
+#tbl-dm thead th{position:sticky;top:0;background:var(--surface);z-index:2;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.04em;padding-top:4px;padding-bottom:3px;vertical-align:bottom}
+#tbl-dm thead th.mt{text-align:center;color:var(--ink);font-size:10.5px;letter-spacing:.02em;border-bottom:2px solid var(--accent,#1f7a5a);padding-bottom:2px}
+#tbl-dm thead tr.h2 th{top:21px;font:500 9.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);text-transform:none;letter-spacing:0;padding-top:3px;border-bottom:1px solid var(--line)}
+#tbl-dm thead tr:first-child th[rowspan]{border-bottom:1px solid var(--line)}
+#tbl-dm td:first-child,#tbl-dm th:first-child{position:sticky;left:0;background:var(--surface);z-index:1;text-align:left;width:56px}
+#tbl-dm thead th:first-child{z-index:3}
+#tbl-dm td:first-child .hint{font-size:10px}
+#tbl-dm tr.wk td:first-child{color:var(--crit,#b42318)}
+#tbl-dm tr.fut td{color:var(--muted)}
+#tbl-dm td.tot,#tbl-dm th.tot{font-weight:700;color:var(--ink)}
+#tbl-dm td.tot{background:color-mix(in srgb,var(--accent-soft) 55%,var(--surface))}
+#tbl-dm .sep{border-right:2px solid var(--line)}
+#tbl-dm .g0{border-left:1px solid var(--line)}
+#tbl-dm thead th.mt.g0{border-left:6px solid var(--surface)}
+#tbl-dm tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--line) 18%,var(--surface))}
+#tbl-dm tbody tr:nth-child(even) td.tot{background:color-mix(in srgb,var(--accent-soft) 70%,var(--surface))}
+#tbl-dm tbody tr:hover td{background:var(--accent-soft)}
+#tbl-dm tbody tr.today td{background:var(--accent-soft);font-weight:600}
+#tbl-dm tfoot{position:sticky;bottom:0;z-index:2}
+#tbl-dm tfoot td{font-weight:700;background:var(--surface);padding-top:3px;padding-bottom:3px}
+#tbl-dm tfoot tr:first-child td{border-top:2px solid var(--line)}
+#tbl-dm tfoot tr+tr td{font-weight:500;color:var(--muted)}
+#tbl-dm .on,.dm-on{color:var(--good-ink);font-weight:600}
+#tbl-dm th.mt{max-width:160px;overflow:hidden;text-overflow:ellipsis}
+#tbl-dm th.ks{max-width:72px;overflow:hidden;text-overflow:ellipsis}
+.dm-wrap{max-height:600px}
+.read{display:block;margin-top:4px}
+.read.bad{color:var(--crit-ink)}
+.kp-list{display:grid;gap:8px}
+.kp-row{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.kp-row:first-child{border-top:0;padding-top:0}
+.kp-l{font-size:13px;font-weight:600;padding-top:9px}
+.kp-ins{display:grid;gap:6px}
+.kp-in{display:flex;gap:6px;align-items:center}
+.kp-in input{flex:1;min-width:0}
+.kp-x{flex:none;width:34px;height:34px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--crit-ink);font-size:18px;line-height:1;cursor:pointer}
+.kp-add{justify-self:start;border:1px dashed var(--line);background:transparent;color:var(--accent);font:inherit;font-size:12px;font-weight:600;padding:5px 10px;border-radius:6px;cursor:pointer}
+@media (max-width:560px){.kp-row{grid-template-columns:1fr}.kp-l{padding-top:0}}
+.appr-k{flex-basis:100%;font-size:11px;color:var(--muted);padding-left:24px}
+.ns-sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ns-sum .kp{border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:150px}
+.ns-sum .kp b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.ns-sum .kp span{font-size:12px;color:var(--muted)}
+#tbl-ns td{vertical-align:middle}
+#ns-panel .tbl-wrap{max-height:600px;overflow:auto}
+.ak-wrap{max-height:460px;overflow:auto}
+#tbl-ak{font-size:12.5px}
+#tbl-ak td,#tbl-ak th{padding:5px 8px;vertical-align:top}
+#tbl-ak thead th{position:sticky;top:0;background:var(--surface);z-index:1}
+#tbl-ak .ak-t{white-space:nowrap;color:var(--ink-2);font-variant-numeric:tabular-nums}
+#tbl-ak .ak-t small{display:block;color:var(--muted);font-size:11px}
+#tbl-ak .src{font-size:11px;padding:1px 7px;border-radius:5px;white-space:nowrap}
+#tbl-ak .src.online{background:var(--good-bg);color:var(--good-ink)} #tbl-ak .src.excel{background:var(--surface-2);color:var(--ink-2)}
+#tbl-ak .ak-d{display:flex;flex-wrap:wrap;gap:4px}
+#tbl-ak .ak-d span{font-size:11.5px;background:var(--surface-2);border-radius:5px;padding:1px 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#tbl-ak .ak-d span.z{color:var(--crit-ink);background:var(--crit-bg)}
+.ns-pl{display:flex;flex-wrap:wrap;gap:4px}
+.ns-chip{font-size:11.5px;padding:2px 7px;border-radius:5px;white-space:nowrap;background:var(--surface-2);color:var(--ink-2)}
+.ns-chip b{font-weight:600}
+.ns-chip.kritis{background:var(--crit-bg);color:var(--crit-ink)} .ns-chip.waspada{background:var(--warn-bg);color:var(--warn-ink)} .ns-chip.aman{background:var(--good-bg);color:var(--good-ink)}
+#tbl-ns thead th{position:sticky;top:0;background:var(--surface);z-index:1}
+#tbl-ns .wa{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--good-ink);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.ym-head .row select{width:auto}
+.kt-list{display:grid;gap:8px;margin-bottom:16px}
+.kt-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kt-row .who{min-width:180px}
+.kt-chips{display:flex;gap:6px;flex-wrap:wrap}
+.kt-chip{font-family:var(--mono,monospace);font-size:12px;padding:2px 8px;border-radius:5px;background:var(--good-bg);color:var(--good-ink)}
+.kt-chip.wait{background:var(--warn-bg);color:var(--warn-ink)} .kt-chip.no{background:var(--crit-bg);color:var(--crit-ink);text-decoration:line-through}
+#tbl-bulk .lama{color:var(--warn-ink);font-weight:600}
+.err.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.flabel{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.pick-list{display:flex;flex-wrap:wrap;gap:8px}
+.pick{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px;cursor:pointer;background:var(--surface)}
+.pick input{width:auto;margin:0}
+.pick:has(input:checked){border-color:var(--accent);background:var(--surface-2)}
+.pick small{color:var(--muted);font-size:11px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip.lg{font-size:13px;padding:4px 6px 4px 10px;display:inline-flex;align-items:center;gap:6px}
+.chip .x{border:0;background:transparent;color:var(--ink-2);cursor:pointer;font:inherit;padding:0 4px;border-radius:4px}
+.chip .x:hover{color:var(--crit);background:var(--surface-2,rgba(0,0,0,.05))}
+.mng-add{flex-wrap:wrap;gap:8px}.mng-add select,.mng-add input{width:auto;min-width:160px}
+tr.mng-row>td{background:var(--surface-2,transparent)}
+/* ---- mobile-first tweaks ---- */
+.me-btn{display:none}
+nav.tabs .ti,nav.tabs .ts{display:none}
+.ingat{border:1px solid var(--warn-ink,#b54708);border-left-width:4px;background:var(--warn-bg);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:grid;gap:10px}
+.ingat-h{display:flex;flex-direction:column;gap:2px}
+.ingat-h strong{color:var(--warn-ink)}
+.ingat-r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:8px;border-top:1px dashed color-mix(in srgb,var(--warn-ink) 35%,transparent)}
+.ingat-r span{font-size:13px;color:var(--ink-2)}
+#tbl-bulk .c-more{display:none}
+@media (max-width:640px){
+  .top-row{flex-wrap:nowrap;padding-block:8px;gap:10px;position:relative}
+  .brand h1{font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand{flex:1;min-width:0}
+  #brand-sub{display:none}
+  .mark{width:30px;height:30px}
+  .me-btn{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--accent-soft);color:var(--accent);font-weight:700;flex:none;margin-left:auto}
+  .me-btn[hidden]{display:none}
+  .asof{display:none;position:absolute;right:0;top:calc(100% + 4px);flex-direction:column;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.15);min-width:230px;z-index:30;gap:8px}
+  header.top.me-open .asof{display:flex}
+  .asof #user-box{flex-wrap:wrap}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);gap:0;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+  nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;border-bottom:none;border-top:2px solid transparent;font-size:10.5px;position:relative;min-width:0}
+  nav.tabs a[aria-current="page"]{border-top-color:var(--accent);color:var(--accent)}
+  nav.tabs .ti{display:block;width:22px;height:22px}
+  nav.tabs .ti svg{width:22px;height:22px}
+  nav.tabs .tl{display:none}
+  nav.tabs .ts{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  nav.tabs .badge{position:absolute;top:3px;left:calc(50% + 6px);margin:0;font-size:10px;min-width:16px;padding:0 4px}
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .bulk-bar{bottom:calc(58px + env(safe-area-inset-bottom,0px));padding:10px 12px;margin-inline:-12px;box-shadow:0 -6px 14px rgba(0,0,0,.06)}
+  .bulk-bar .btn{min-height:44px}
+  .toast,#toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+  .ingat-r{flex-direction:column;align-items:stretch}
+  .ingat-r .btn{min-height:40px}
+  /* tabel bulanan -> kartu per tanggal */
+  #bulk .tbl-wrap{overflow:visible}
+  #tbl-bulk{min-width:0;display:block}
+  #tbl-bulk thead{display:none}
+  #tbl-bulk tbody{display:grid;gap:8px}
+  #tbl-bulk tr.fut{display:none}
+  #tbl-bulk tbody tr{display:grid;grid-template-columns:52px minmax(0,1fr) auto 44px;grid-template-areas:"day vol src more" "x x x x" "rit rit rit rit" "kend kend kend kend" "ket ket ket ket";align-items:center;column-gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface)}
+  #tbl-bulk tbody td{display:block;padding:0;border:none;background:none!important}
+  #tbl-bulk tr.dirty{border-color:var(--accent);background:var(--accent-soft)}
+  #tbl-bulk tr.bad{border-color:var(--crit-ink);background:var(--crit-bg)}
+  #tbl-bulk .c-day{grid-area:day;font-size:18px;font-weight:700;line-height:1.1;display:flex;flex-direction:column}
+  #tbl-bulk .c-day small{margin:0;font-size:11px;font-weight:500}
+  #tbl-bulk tr.wk .c-day{color:var(--crit-ink)}
+  #tbl-bulk .c-vol{grid-area:vol}
+  #tbl-bulk td.c-vol,#tbl-bulk td.c-rit,#tbl-bulk td.c-kend,#tbl-bulk td.c-day,#tbl-bulk td.c-ket{width:auto}
+  #tbl-bulk .c-vol input{width:100%;height:44px;font-size:17px;font-weight:600;text-align:right}
+  #tbl-bulk .c-src{grid-area:src}
+  #tbl-bulk .c-x{grid-area:x;text-align:left;font-size:11.5px;padding-top:4px}
+  #tbl-bulk .c-x:empty{display:none}
+  #tbl-bulk .c-more{grid-area:more;display:block}
+  #tbl-bulk .c-more .more{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);font-size:18px;color:var(--ink-2)}
+  #tbl-bulk .c-rit,#tbl-bulk .c-kend,#tbl-bulk .c-ket{display:none;padding-top:8px;width:auto}
+  #tbl-bulk tr.open .c-rit,#tbl-bulk tr.open .c-kend,#tbl-bulk tr.open .c-ket{display:block}
+  #tbl-bulk .c-rit{grid-area:rit} #tbl-bulk .c-kend{grid-area:kend} #tbl-bulk .c-ket{grid-area:ket}
+  #tbl-bulk .c-rit::before{content:"Ritase"} #tbl-bulk .c-kend::before{content:"Kendala"} #tbl-bulk .c-ket::before{content:"Keterangan"}
+  #tbl-bulk .c-rit::before,#tbl-bulk .c-kend::before,#tbl-bulk .c-ket::before{display:block;font-size:11px;color:var(--muted);margin-bottom:3px;text-align:left}
+  #tbl-bulk .c-rit input,#tbl-bulk .c-kend select,#tbl-bulk .c-ket input{width:100%;height:42px;font-size:15px;text-align:left;min-width:0}
+  #tbl-bulk tfoot{display:block;margin-top:8px}
+  #tbl-bulk tfoot tr{display:flex;flex-wrap:wrap;gap:6px 12px;border-top:2px solid var(--line);padding-top:8px}
+  #tbl-bulk tfoot td{border:none;padding:0}
+  #tbl-bulk tfoot td:empty{display:none}
+  .bulk-tools .hint{display:none}
+}
+
+/* performa mitra */
+.seg{display:inline-flex;background:var(--surface-2);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.chk{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);cursor:pointer}
+.chk[hidden]{display:none}
+.pf-wrap{max-height:620px;overflow:auto}
+#tbl-pf{font-size:12.5px;font-variant-numeric:tabular-nums}
+#tbl-pf th,#tbl-pf td{padding:5px 8px;white-space:nowrap}
+#tbl-pf thead th{position:sticky;top:0;background:var(--surface);z-index:2}
+#tbl-pf td:first-child,#tbl-pf th:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
+#tbl-pf thead th:first-child{z-index:3}
+#tbl-pf .pf-c{background:color-mix(in srgb,var(--accent) var(--pf,0%),var(--surface));}
+#tbl-pf .pf-c[style*="--pf"]{color:var(--ink)}
+#tbl-pf .pf-c .z{color:var(--muted)}
+#tbl-pf th.cur,#tbl-pf td.cur{font-style:italic}
+#tbl-pf td.tot{font-weight:700;border-left:2px solid var(--line)}
+#tbl-pf tr.sub td{font-size:11.5px;color:var(--ink-2);background-color:var(--surface-2)}
+#tbl-pf tr.sub td:first-child{padding-left:22px;background:var(--surface-2)}
+#tbl-pf tr.sub .pf-c{background:color-mix(in srgb,var(--accent) calc(var(--pf,0%) * .6),var(--surface-2))}
+#tbl-pf .pf-k::before{content:"↳ ";color:var(--muted)}
+#tbl-pf tfoot td{font-weight:700;background:var(--surface);border-top:2px solid var(--line)}
+#tbl-pf tfoot tr.do td{font-weight:500;color:var(--ink-2);border-top:none}
+#tbl-pf .ok{color:var(--good-ink)} #tbl-pf .bad{color:var(--crit-ink)}
+#tbl-pf .tr{font-size:12px;font-weight:600;color:var(--muted)} #tbl-pf .tr.up{color:var(--good-ink)} #tbl-pf .tr.dn{color:var(--crit-ink)}
+#tbl-pf.pf-kontrak td{vertical-align:middle}
+#tbl-pf tr.lama td{color:var(--muted)}
+#tbl-pf input[data-f=volume]{width:96px;min-width:96px;text-align:right;padding:4px 6px}
+#tbl-pf input[type=date]{width:132px;min-width:132px;padding:3px 4px;font-size:12px}
+#tbl-pf td.pf-per{min-width:290px}
+.pfbar{position:relative;height:20px;min-width:200px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+.pfbar i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--accent) 40%,var(--surface))}
+.pfbar i.ok{background:color-mix(in srgb,var(--good-ink,#1a7f4b) 45%,var(--surface))}
+.pfbar span{position:relative;font-size:11.5px;font-weight:600;padding:0 7px;line-height:20px;color:var(--ink)}
+@media (max-width:640px){ #pf-panel .ym-head .row{flex-wrap:wrap;gap:8px} .pfbar{min-width:150px} }
+
+/* cari & profil mitra */
+.cari-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:9px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer;min-width:250px}
+.cari-btn:hover{border-color:var(--accent);color:var(--ink-2)}
+.cari-btn[hidden]{display:none}
+.cari-btn span{flex:1;text-align:left}
+kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface-2);color:var(--ink-2)}
+.mlink{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted);cursor:pointer}
+.mlink:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.dlg{border:none;border-radius:14px;padding:0;background:var(--surface);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.dlg::backdrop{background:rgba(15,23,20,.45)}
+.dlg-cari{width:min(640px,94vw);margin-top:9vh}
+.cari-top{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);color:var(--muted)}
+.cari-top input{flex:1;border:none;outline:none;font-size:16px;background:none;color:var(--ink);padding:6px 0}
+#cari-res{list-style:none;margin:0;padding:6px;max-height:min(60vh,520px);overflow:auto}
+#cari-res li{padding:9px 10px;border-radius:9px;cursor:pointer;display:grid;gap:4px}
+#cari-res li[aria-selected="true"]{background:var(--accent-soft)}
+#cari-res li.empty{cursor:default;color:var(--muted)}
+.cr-n .hint{font-size:12.5px}
+.cr-m{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.cr-m .r{margin-left:auto}
+.cari-foot{margin:0;padding:8px 14px;border-top:1px solid var(--line);font-size:12px}
+.dlg-profil{width:min(860px,96vw);max-height:92vh;margin:4vh auto;flex-direction:column}
+.dlg-profil[open]{display:flex}
+.pr-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
+#pr-body{overflow:auto;padding:16px 20px 22px}
+#pr-body h3{font-size:14px;margin:20px 0 8px}
+.pr-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.pr-head h2{margin:0;font-size:22px}
+.pr-full{margin:2px 0 4px;color:var(--ink-2);font-weight:500}
+.pr-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.pr-kpi div{background:var(--surface-2);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column}
+.pr-kpi b{font-size:20px;font-variant-numeric:tabular-nums}
+.pr-kpi span{font-size:12px;color:var(--muted)}
+.pr-t{font-size:13px;width:100%}
+.pr-t td,.pr-t th{padding:6px 8px}
+.pr-t tr.click{cursor:pointer} .pr-t tr.click:hover td{background:var(--accent-soft)}
+.pr-bars{display:flex;gap:6px;align-items:flex-end;height:150px;padding:4px 0}
+.pr-b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
+.pr-b i{display:block;width:100%;max-width:46px;background:var(--bar,var(--accent));border-radius:4px 4px 0 0;min-height:1px}
+.pr-b.cur i{opacity:.55}
+.pr-b .v{font-size:11px;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.pr-b .l{font-size:11px;color:var(--muted)}
+.pfbar.sm{min-width:110px;height:18px} .pfbar.sm span{line-height:18px}
+.pr-2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.pr-u{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:grid;gap:6px;justify-items:start}
+.pr-pic{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.pr-l{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px}
+.pr-l li{border-left:3px solid var(--line);padding-left:9px}
+@media (max-width:640px){
+  .cari-btn{min-width:0;width:34px;height:34px;padding:0;justify-content:center;border-radius:50%;flex:none}
+  .cari-btn span,.cari-btn kbd{display:none}
+  .dlg-cari{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+  #cari-res{max-height:calc(100dvh - 120px)}
+  .cari-foot{display:none}
+  .dlg-profil{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+  .pr-kpi{grid-template-columns:1fr 1fr}
+  .pr-2{grid-template-columns:1fr}
+}
+
+.jn-list{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.jn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;background:var(--surface)}
+.jn input{width:auto;margin:0}
+.jn:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.jn-lain{flex:1 1 100%;margin-top:2px}
+.jn-lain[hidden]{display:none}
+
+/* sebaran jenis biomassa */
+.jn-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px}
+.jn-card{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-left:5px solid var(--jc);border-radius:10px;padding:10px 12px}
+.jn-card .jn-dot{display:none}
+.jn-card .jn-n{font-weight:600;font-size:13px}
+.jn-card b{display:block;font-size:20px;font-variant-numeric:tabular-nums;margin:2px 0}
+.jn-card b small{font-size:12px;color:var(--muted);font-weight:500}
+.jn-card .hint{font-size:12px}
+.jn-share{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--surface-2);margin-bottom:14px}
+.jn-share i{display:block;height:100%}
+.jn-share.sm{height:10px;min-width:120px;margin:0}
+.jn-bars{display:flex;gap:8px;align-items:flex-end;height:170px;margin-bottom:14px;padding-top:6px}
+.jn-bars[hidden]{display:none}
+.jb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
+.jb .stk{width:100%;max-width:54px;display:flex;flex-direction:column;border-radius:4px 4px 0 0;overflow:hidden;min-height:1px}
+.jb .stk i{display:block;min-height:1px}
+.jb.cur .stk{opacity:.6}
+.jb .v{font-size:11px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.jb .l{font-size:11px;color:var(--muted)}
+.jn-sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:baseline}
+.jn-t{font-size:13px}
+.jn-t td,.jn-t th{padding:6px 8px;white-space:nowrap}
+.jn-t td .hint{font-size:11px}
+.jn-t tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.ind-pl{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:2px 0}
+.ind-pl select{width:auto;padding:2px 6px;font-size:12px;height:auto}
+
+/* ===== Ringkasan modern ===== */
+#v-ringkasan{display:grid;gap:18px}
+#v-ringkasan[hidden]{display:none}
+#v-ringkasan>.panel,#v-ringkasan .rk-grid>.panel{margin:0}
+.panel{border-radius:14px;box-shadow:0 1px 2px rgba(16,40,32,.04),0 10px 28px -18px rgba(16,40,32,.22);border-color:color-mix(in srgb,var(--line) 75%,transparent)}
+.panel-head h2{display:flex;align-items:center;gap:8px}
+.panel.rk .panel-head h2::before{content:"";width:6px;height:18px;border-radius:3px;background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 45%,#7ad3b8))}
+.rk-hero{position:relative;overflow:hidden;border-radius:18px;padding:22px 26px;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#1d8b73 0%,#0e6b5a 45%,#0a4a3f 100%);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;box-shadow:0 18px 40px -22px rgba(10,74,63,.7)}
+.rk-hero::after{content:"";position:absolute;right:-80px;top:-90px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 65%);pointer-events:none}
+.rk-hero .hi{font-size:13px;opacity:.85;margin:0 0 6px}
+.rk-hero .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.1em;opacity:.75;font-weight:600}
+.rk-hero .big{font-family:var(--f-display);font-stretch:85%;font-weight:800;font-size:clamp(38px,5vw,56px);line-height:1;margin:4px 0 6px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rk-hero .big small{font-size:18px;font-weight:600;opacity:.8;margin-left:6px}
+.rk-hero .sub{font-size:14px;opacity:.92}
+.rk-hero .bar{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.18);margin:14px 0 6px;max-width:640px}
+.rk-hero .bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:linear-gradient(90deg,#9ff0d4,#ffffff)}
+.rk-hero .bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:#ffd36b;border-radius:2px}
+.rk-hero .bar-l{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;opacity:.85}
+.rk-hero .bar-l span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:#fff;vertical-align:baseline}
+.rk-hero .bar-l span.e::before{background:#ffd36b;width:3px;height:10px}
+.rk-ring{position:relative;width:150px;height:150px}
+.rk-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rk-ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.rk-ring .c b{font-family:var(--f-display);font-size:34px;font-weight:800;line-height:1}
+.rk-ring .c span{font-size:11px;opacity:.85;display:block}
+.rk-kpis.kpis{background:none;border:none;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;border-radius:0}
+.rk-kpis .kpi{border-radius:14px;padding:16px 18px;border:1px solid color-mix(in srgb,var(--line) 75%,transparent);box-shadow:0 1px 2px rgba(16,40,32,.04),0 10px 28px -18px rgba(16,40,32,.22);gap:6px;position:relative;overflow:hidden}
+.rk-kpis .kpi .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.rk-kpis .kpi .ic svg{width:18px;height:18px}
+.rk-kpis .kpi .top{display:flex;justify-content:space-between;align-items:center}
+.rk-kpis .kpi .delta{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.rk-kpis .kpi .delta.up{background:var(--good-bg);color:var(--good-ink)} .rk-kpis .kpi .delta.dn{background:var(--crit-bg);color:var(--crit-ink)} .rk-kpis .kpi .delta.mid{background:var(--warn-bg);color:var(--warn-ink)}
+.rk-kpis .kpi .v{font-size:30px}
+.rk-kpis .spk{width:100%;height:40px;display:block;margin-top:2px}
+.rk-kpis .seg{display:flex;height:8px;border-radius:5px;overflow:hidden;background:var(--surface-2);margin-top:4px}
+.rk-kpis .seg i{display:block;height:100%}
+.rk-kpis .stt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.rk-nav{position:sticky;top:var(--nav-h,0px);z-index:15;display:flex;gap:6px;overflow-x:auto;padding:6px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-radius:12px;scrollbar-width:none}
+.rk-nav::-webkit-scrollbar{display:none}
+.rk-nav a{white-space:nowrap;text-decoration:none;color:var(--ink-2);font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.rk-nav a:hover,.rk-nav a.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.rk-grid{display:grid;gap:18px;min-width:0}
+@media (min-width:1100px){ .rk-a{grid-template-columns:minmax(0,2.1fr) minmax(300px,1fr)} .rk-b{grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr)} }
+#rk-alert .alerts{max-height:560px;overflow:auto}
+.panel.rk{scroll-margin-top:120px}
+@media (max-width:900px){ .rk-kpis.kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:640px){
+  .rk-hero{grid-template-columns:1fr;padding:18px}
+  .rk-ring{width:110px;height:110px;position:absolute;right:14px;top:14px}
+  .rk-ring .c b{font-size:24px}
+  .rk-hero .big{padding-right:110px}
+  .rk-kpis .kpi{padding:12px 14px} .rk-kpis .kpi .v{font-size:22px}
+  .rk-kpis .kpi .ic{display:none}
+  .rk-nav{top:0}
+}
+</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent-ink)" stroke-width="2" stroke-linecap="round"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg></div>
+        <div><h1>Realisasi Mitra Kalimantan 2026</h1><p id="brand-sub">Pasokan biomassa PLTU · PLN EPI</p></div>
+      </div>
+      <button type="button" class="cari-btn" id="cari-btn" hidden aria-label="Cari mitra"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Cari mitra, kontrak, PIC…</span><kbd>/</kbd></button>
+      <button type="button" class="me-btn" id="me-btn" aria-label="Akun & info data" aria-expanded="false" hidden>?</button>
+      <div class="asof"><span class="role-chip" id="role-chip" hidden></span><span id="asof-text"></span><span id="user-box" class="row" style="gap:8px" hidden><span id="user-email"></span><button class="btn ghost sm" id="logout" type="button">Keluar</button></span></div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Bagian dashboard"></nav>
+  </div>
+</header>
+<div class="preview-bar" id="preview-bar" hidden><div class="wrap"><span id="preview-text"></span><button class="btn sm" type="button" id="preview-exit">Kembali ke tampilan manager</button></div></div>
+
+<dialog id="dlg-cari" class="dlg dlg-cari" aria-label="Cari mitra">
+  <div class="cari-top"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="cari-q" type="search" placeholder="Ketik nama mitra, nama lengkap, nomor kontrak, PIC, no HP, atau PLTU" autocomplete="off" aria-label="Kata kunci">
+    <button type="button" class="btn ghost sm" id="cari-close">Tutup</button></div>
+  <ul id="cari-res" role="listbox"></ul>
+  <p class="hint cari-foot">↑↓ pilih · Enter buka profil · Esc tutup · pintasan: tekan <kbd>/</kbd> atau <kbd>Ctrl</kbd>+<kbd>K</kbd> di mana saja</p>
+</dialog>
+<dialog id="dlg-profil" class="dlg dlg-profil" aria-label="Profil mitra">
+  <div class="pr-bar"><span class="eyebrow">Profil mitra</span><button type="button" class="btn ghost sm" id="pr-close">Tutup ✕</button></div>
+  <div id="pr-body"></div>
+</dialog>
+<main class="wrap">
+  <section class="view" id="v-loading"><div class="center-card panel"><h2>Memeriksa akses Anda…</h2><p class="hint" style="margin:0">Halaman menyesuaikan isi dengan peran akun Anda.</p></div></section>
+
+  <section class="view" id="v-login" hidden>
+    <div class="center-card">
+      <div class="panel">
+        <div class="panel-head"><h2 id="login-title">Realisasi Mitra Kalimantan</h2><p>PLN EPI Wilayah Kalimantan</p></div>
+        <div class="seg" role="tablist" aria-label="Masuk atau daftar">
+          <button type="button" role="tab" id="auth-in" aria-controls="login-form" aria-selected="true">Masuk</button>
+          <button type="button" role="tab" id="auth-up" aria-controls="signup-form" aria-selected="false">Daftar akun baru</button>
+        </div>
+        <form id="login-form" class="entry" role="tabpanel" aria-labelledby="auth-in" novalidate>
+          <div class="field" id="l-email-wrap"><label for="l-email">Nama pengguna</label><input id="l-email" type="text" autocomplete="username" placeholder="contoh: PT MJC" maxlength="40"></div>
+          <div class="field"><label for="l-pass">Password</label><div class="pw"><input id="l-pass" type="password" autocomplete="current-password"><button type="button" class="pw-eye" data-eye="l-pass" aria-label="Tampilkan password">Lihat</button></div></div>
+          <div class="err" id="login-err" hidden></div>
+          <div class="notice" id="login-msg" hidden></div>
+          <div class="row"><button class="btn" type="submit" id="l-go">Masuk</button></div>
+          <p class="hint" style="margin:0">Belum punya akun? <a href="#" id="go-signup">Daftar akun baru</a>. Lupa password? Hubungi manager PLN EPI Kalimantan untuk direset.</p>
+        </form>
+        <form id="signup-form" class="entry" role="tabpanel" aria-labelledby="auth-up" novalidate hidden>
+          <p class="hint" style="margin:0">Cukup isi sekali. Tidak perlu email. Setelah dikirim, manager PLN EPI memverifikasi lalu Anda bisa langsung mengisi laporan.</p>
+          <label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="s-staf" style="width:auto"> Saya staf PLN EPI (bukan mitra)</label>
+          <div class="fields">
+            <div class="field full" data-mitra><label for="s-co">Nama perusahaan</label><input id="s-co" maxlength="120" autocomplete="organization" placeholder="nama lengkap atau singkatan, contoh: PT Mitra Jaya Cemerlang"></div>
+            <div class="field full" data-mitra><span class="flabel">PLTU yang Anda pasok <span class="hint">(boleh lebih dari satu)</span></span><div class="pick-list" id="s-plants" role="group" aria-label="PLTU yang Anda pasok"><span class="hint">Memuat daftar PLTU…</span></div></div>
+            <div class="field full" data-mitra><span class="flabel">Nomor kontrak per PLTU</span><div class="kp-list" id="s-kp"></div><span class="hint">Isi seperti tertulis di kontrak, misalnya <span class="mono">0680.PJ</span>. Punya lebih dari satu kontrak di PLTU yang sama? Klik <strong>+ Tambah kontrak</strong>.</span></div>
+            <div class="field full" data-mitra><span class="flabel">Jenis biomassa yang dipasok</span><div class="jn-list" id="s-jenis" role="group" aria-label="Jenis biomassa"></div><span class="hint">Boleh pilih lebih dari satu. Jenis lain di luar daftar: centang <b>Lainnya</b> lalu tulis namanya.</span></div>
+            <div class="field"><label for="s-pic">Nama PIC</label><input id="s-pic" maxlength="60" autocomplete="name"></div>
+            <div class="field"><label for="s-hp">No. HP / WhatsApp</label><input id="s-hp" maxlength="20" inputmode="tel" autocomplete="tel"></div>
+            <div class="field full"><label for="s-user">Nama pengguna untuk masuk</label><input id="s-user" maxlength="40" autocomplete="username"><span class="hint" id="s-user-hint">Otomatis dari nama perusahaan. Boleh diubah.</span></div>
+            <div class="field"><label for="s-pass">Password <span class="hint">(min. 8 karakter)</span></label><div class="pw"><input id="s-pass" type="password" autocomplete="new-password"><button type="button" class="pw-eye" data-eye="s-pass" aria-label="Tampilkan password">Lihat</button></div></div>
+            <div class="field"><label for="s-pass2">Ulangi password</label><input id="s-pass2" type="password" autocomplete="new-password"></div>
+          </div>
+          <div class="err" id="signup-err" hidden></div>
+          <div class="row"><button class="btn" type="submit" id="s-go">Daftar &amp; kirim permintaan akses</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-guest" hidden><div class="center-card panel"><h2>Situs belum terhubung</h2><p style="margin:0;color:var(--ink-2)" id="guest-text">Situs belum siap digunakan.</p></div></section>
+
+  <!-- ===== MITRA: registration ===== -->
+  <section class="view" id="v-daftar" hidden>
+    <div class="center-card">
+      <div class="panel">
+        <div class="panel-head"><h2 id="daftar-title">Daftarkan akun mitra</h2></div>
+        <div id="daftar-status"></div>
+        <form id="reg-form" class="entry" novalidate>
+          <p class="hint" style="margin:0">Pilih nama perusahaan Anda lalu centang <strong>semua PLTU</strong> yang Anda pasok. Satu akun bisa melapor ke beberapa PLTU. Manager PLN EPI Kalimantan akan memverifikasi sebelum Anda bisa mengisi laporan harian.</p>
+          <div class="fields">
+            <div class="field full"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="r-staf" style="width:auto"> Saya staf PLN EPI (minta akses manager)</label></div>
+            <div class="field full" id="r-partner-wrap"><label for="r-partner">Perusahaan mitra</label><select id="r-partner"></select></div>
+            <div class="field full" id="r-new-wrap" hidden><label for="r-new">Nama perusahaan</label><input id="r-new" maxlength="60" placeholder="contoh: PT ABC"><div id="r-mirip" class="notice" hidden aria-live="polite"></div></div>
+            <div class="field full" id="r-plants-wrap"><span class="flabel">PLTU yang Anda pasok</span><div class="pick-list" id="r-plants" role="group" aria-label="PLTU yang Anda pasok"></div><span class="hint">Yang sudah tercentang adalah PLTU tempat perusahaan Anda tercatat. Centang PLTU lain bila Anda juga memasok ke sana.</span></div>
+            <div class="field full" id="r-kontrak-wrap"><span class="flabel">Nomor kontrak per PLTU</span><div class="kp-list" id="r-kp"></div><span class="hint">Isi seperti tertulis di kontrak, misalnya <span class="mono">0680.PJ</span>. Punya lebih dari satu kontrak di PLTU yang sama? Klik <strong>+ Tambah kontrak</strong>.</span></div>
+            <div class="field full" id="r-jenis-wrap"><span class="flabel">Jenis biomassa yang dipasok</span><div class="jn-list" id="r-jenis" role="group" aria-label="Jenis biomassa"></div><span class="hint">Boleh pilih lebih dari satu. Jenis lain: centang <b>Lainnya</b> lalu tulis namanya.</span></div>
+            <div class="field"><label for="r-pic">Nama PIC pelapor</label><input id="r-pic" maxlength="60" autocomplete="name"></div>
+            <div class="field"><label for="r-hp">No. HP / WhatsApp</label><input id="r-hp" maxlength="20" inputmode="tel" autocomplete="tel"></div>
+          </div>
+          <div class="err" id="r-err" hidden></div>
+          <div class="row"><button class="btn" type="submit" id="r-submit">Kirim permintaan akses</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MITRA: beranda ===== -->
+  <section class="view" id="v-beranda" hidden>
+    <div class="hero-m"><div><span class="eyebrow" id="m-eyebrow"></span><h2 id="m-title"></h2><p id="m-sub"></p></div><div class="row"><div class="plant-pick" id="m-partner-pick"></div><a class="btn" href="#lapor" id="m-cta">Isi laporan hari ini</a></div></div>
+    <div class="ingat" id="m-ingat" hidden></div>
+    <div class="kpis" id="m-kpis"></div>
+    <div class="panel" id="m-multi" hidden>
+      <div class="panel-head"><h2>Semua PLTU yang Anda pasok</h2><p id="m-multi-sub"></p></div>
+      <div class="tbl-wrap"><table id="tbl-multi"></table></div>
+      <p class="hint" style="margin:8px 0 0">Klik baris untuk melihat detail PLTU tersebut di atas.</p>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h2>Pengiriman harian Anda</h2><p>60 hari terakhir · MT</p></div>
+        <div class="chart" id="m-daily"></div>
+        <div class="legend"><span><i class="sw"></i>Diterima PLTU</span><span><i class="sw avg"></i>Rata-rata 7 hari</span></div>
+      </div>
+      <div style="display:grid;gap:20px;align-content:start;min-width:0">
+        <div class="panel"><div class="panel-head"><h3>Kepatuhan lapor 14 hari</h3><p id="m-comp-sub"></p></div><div class="days" id="m-days"></div><p class="hint" style="margin:8px 0 0">Hijau = ada laporan/pasokan · kuning = lapor kendala · merah = kosong</p></div>
+        <div class="panel"><div class="panel-head"><h3>Pengumuman PLN EPI</h3></div><div style="display:grid;gap:12px" id="m-ann"></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Realisasi bulanan Anda</h2><p>MT</p></div>
+      <div class="chart" id="m-month"></div>
+    </div>
+    <div class="panel" id="m-kontrak" hidden>
+      <div class="panel-head"><h2>Kontrak saya</h2><p>Nomor kontrak yang bisa dipilih saat melapor. Punya kontrak baru di PLTU yang sama? Ajukan di sini.</p></div>
+      <div class="kt-list" id="m-kt-list"></div>
+      <form id="m-kt-form" class="entry" novalidate>
+        <span class="flabel">Ajukan kontrak baru</span>
+        <div class="fields">
+          <div class="field"><label for="kt-partner">PLTU</label><select id="kt-partner"></select></div>
+          <div class="field"><label for="kt-nomor">Nomor kontrak baru</label><input id="kt-nomor" maxlength="80" autocomplete="off" placeholder="contoh: 0911.PJ"></div>
+          <div class="field full"><label for="kt-cat">Keterangan <span class="hint">(opsional)</span></label><input id="kt-cat" maxlength="300" placeholder="contoh: Kontrak tambahan volume Desember 2026"></div>
+        </div>
+        <div class="err" id="kt-err" hidden></div>
+        <div class="row"><button class="btn ghost" type="submit">Ajukan ke PLN EPI</button><span class="hint">Setelah disetujui manager, nomor ini bisa dipilih di Lapor Harian dan volumenya dicatat terpisah.</span></div>
+      </form>
+    </div>
+    <div class="panel" id="m-pic" hidden>
+      <div class="panel-head"><h2>PIC pelapor</h2><p>Kontak yang dihubungi PLN EPI untuk akun ini</p></div>
+      <div class="pic-list" id="m-pic-list"></div>
+      <form id="m-pic-add" class="entry" novalidate>
+        <span class="flabel">Tambah PIC</span>
+        <div class="fields">
+          <div class="field"><label for="pa-nama">Nama</label><input id="pa-nama" maxlength="60" autocomplete="off"></div>
+          <div class="field"><label for="pa-hp">No. HP / WhatsApp</label><input id="pa-hp" maxlength="20" inputmode="tel" autocomplete="off"></div>
+          <div class="field full"><label for="pa-jab">Jabatan / tugas <span class="hint">(opsional)</span></label><input id="pa-jab" maxlength="40" placeholder="contoh: Admin lapangan PLTU Sintang"></div>
+        </div>
+        <div class="err" id="pa-err" hidden></div>
+        <div class="row"><button class="btn ghost" type="submit">Tambah PIC</button></div>
+      </form>
+    </div>
+    <div class="panel" id="m-add" hidden>
+      <div class="panel-head"><h2>Memasok PLTU lain?</h2><p>Ajukan agar akun ini juga bisa melapor ke PLTU tersebut</p></div>
+      <div id="m-add-status"></div>
+      <form id="m-add-form" class="entry" novalidate>
+        <div class="fields">
+          <div class="field full"><span class="flabel">Centang PLTU yang juga Anda pasok</span><div class="pick-list" id="m-add-plants" role="group" aria-label="PLTU tambahan"></div></div>
+          <div class="field full"><span class="flabel">Nomor kontrak per PLTU</span><div class="kp-list" id="m-kp"></div><span class="hint">Isi seperti tertulis di kontrak, misalnya <span class="mono">0680.PJ</span>. Punya lebih dari satu kontrak di PLTU yang sama? Klik <strong>+ Tambah kontrak</strong>.</span></div>
+        </div>
+        <div class="err" id="m-add-err" hidden></div>
+        <div class="row"><button class="btn ghost" type="submit">Ajukan PLTU tambahan</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== MITRA: kendala & info ===== -->
+  <section class="view" id="v-isu" hidden>
+    <div class="grid-2">
+      <div class="panel"><div class="panel-head"><h2>Kendala &amp; tanggapan PLN</h2><p id="m-isu-count"></p></div><div class="issues" id="m-isu"></div></div>
+      <div class="panel"><div class="panel-head"><h3>Panduan mitigasi</h3><p>Langkah yang bisa langsung dilakukan mitra</p></div><div class="alerts" id="m-guide"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== MANAGER: ringkasan ===== -->
+  <section class="view" id="v-ringkasan" hidden>
+    <div class="rk-hero" id="rk-hero"></div>
+    <div class="kpis rk-kpis" id="kpis"></div>
+    <nav class="rk-nav" aria-label="Bagian ringkasan">
+      <a href="#" data-go="rk-bulan">Bulan ini</a><a href="#" data-go="rk-tren">Tren &amp; peta</a><a href="#" data-go="jn-panel">Jenis biomassa</a><a href="#" data-go="ak-panel">Aktivitas</a><a href="#" data-go="ns-panel">Belum input</a><a href="#" data-go="rk-status">Status PLTU</a>
+    </nav>
+    <div class="rk-grid rk-a">
+      <div class="panel rk" id="rk-bulan">
+      <div class="panel-head ym-head"><div><h2 id="month-title">Rekap bulan berjalan</h2><p id="month-sub"></p></div><select id="month-pick" aria-label="Pilih bulan rekap"></select></div>
+      <div class="tbl-wrap"><table id="tbl-month"></table></div>
+      <div class="legend"><span><i class="sw"></i>Realisasi</span><span><i class="sw do"></i>Sisa DO</span><span><i class="sw ov"></i>Melebihi DO</span><span><i class="sw exp"></i>Target prorata s/d hari ini</span></div>
+    </div>
+      <div class="panel rk" id="rk-alert">
+        <div class="panel-head"><h2>Perlu perhatian</h2><p id="alert-count"></p></div>
+        <div class="alerts" id="top-alerts"></div>
+      </div>
+    </div>
+    <div class="rk-grid rk-b">
+      <div class="panel rk" id="rk-tren">
+      <div class="panel-head"><h2>Realisasi bulanan vs DO</h2><p>Semua PLTU · MT</p></div>
+      <div class="chart" id="ch-month-all"></div>
+      <div class="legend"><span><i class="sw"></i>Realisasi</span><span><i class="sw line"></i>Target DO bulan itu</span></div>
+    </div>
+      <div class="panel rk" id="rk-peta">
+        <div class="panel-head"><h2>Peta PLTU Kalimantan</h2><p>Klik titik untuk detail PLTU</p></div>
+        <div class="map" id="map"><p class="empty" style="padding:24px">Memuat peta…</p></div>
+        <div class="map-legend"><span class="pill aman">Aman / Waiver tercapai</span><span class="pill waspada">Waspada</span><span class="pill kritis">Kritis</span><span>Ukuran lingkaran = akumulasi 2026 · angka = % target Waiver</span></div>
+        <p class="hint" style="margin:8px 0 0">Titik di peta adalah perkiraan lokasi PLTU. <button type="button" class="btn ghost sm" id="coord-edit">Koreksi koordinat</button></p>
+        <div id="coord-form" hidden style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="panel rk" id="jn-panel">
+      <div class="panel-head ym-head"><div><h2>Sebaran jenis biomassa</h2><p id="jn-sub"></p></div>
+        <div class="row"><select id="jn-plant" aria-label="Filter PLTU"></select><select id="jn-month" aria-label="Periode"></select></div></div>
+      <div class="jn-cards" id="jn-cards"></div>
+      <div class="jn-share" id="jn-share" aria-hidden="true"></div>
+      <div class="jn-bars" id="jn-bars"></div>
+      <div class="tbl-wrap"><table id="tbl-jn" class="jn-t"></table></div>
+      <p class="hint" id="jn-note" style="margin:10px 0 0"></p>
+    </div>
+    <div class="panel rk" id="ak-panel">
+      <div class="panel-head ym-head"><div><h2>Aktivitas input terbaru</h2><p id="ak-sub"></p></div>
+        <div class="row"><select id="ak-plant" aria-label="Filter aktivitas per PLTU"></select><select id="ak-src" aria-label="Sumber"><option value="">Online + Excel</option><option value="online">Laporan online mitra</option><option value="excel">Perubahan dari Excel</option></select><select id="ak-win" aria-label="Rentang waktu"><option value="24">24 jam terakhir</option><option value="72">3 hari terakhir</option><option value="168">7 hari terakhir</option></select></div></div>
+      <div class="ns-sum" id="ak-sum"></div>
+      <div class="tbl-wrap ak-wrap"><table id="tbl-ak"></table></div>
+      <p class="hint" style="margin:10px 0 0">Satu baris = satu kali simpan oleh mitra (online) atau satu perubahan yang terbawa sinkron Excel. Waktu = saat data masuk ke sistem. Laporan yang diubah ulang tampil dengan waktu terbarunya.</p>
+    </div>
+    <div class="panel rk" id="ns-panel">
+      <div class="panel-head ym-head"><div><h2 id="ns-title">Mitra belum input</h2><p id="ns-sub"></p></div>
+        <div class="row"><select id="ns-plant" aria-label="Filter mitra per PLTU"></select><select id="ns-scope" aria-label="Cakupan mitra"><option value="30">Mitra aktif 30 hari terakhir</option><option value="90">Mitra aktif 90 hari terakhir</option><option value="all">Semua mitra</option></select><label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ns-ok" style="width:auto"> Tampilkan yang sudah lengkap</label></div></div>
+      <div class="ns-sum" id="ns-sum"></div>
+      <div class="tbl-wrap"><table id="tbl-ns"></table></div>
+      <p class="hint" style="margin:10px 0 0">Input dihitung dari laporan online mitra maupun angka di Excel, termasuk laporan 0 MT dengan kendala. "Hari tanpa input" dihitung sampai H-1 (kemarin). Satu baris per perusahaan mitra; label berwarna menunjukkan input terakhir di tiap PLTU yang dipasoknya. Tombol WhatsApp membuka pesan pengingat ke PIC akun mitra (berisi daftar PLTU yang tertinggal) bila sudah terdaftar.</p>
+    </div>
+    <div class="panel rk" id="rk-status">
+      <div class="panel-head"><h2>Status per PLTU</h2><div class="row"><p>Klik baris untuk detail · proyeksi pakai laju 30 hari terakhir</p><button class="btn ghost sm" id="tgt-edit" type="button">Ubah target Waiver</button><button class="btn ghost sm" id="btn-csv" hidden>Unduh CSV</button></div></div>
+      <div id="tgt-form" hidden style="margin-bottom:14px"></div>
+      <div class="tbl-wrap"><table id="tbl-plants"></table></div>
+    </div>
+    <div class="panel rk" id="rk-ym">
+      <div class="panel-head ym-head"><div><h2 id="ym-title">Rekap bulanan &amp; akumulasi</h2><p id="ym-sub"></p></div><select id="ym-plant" aria-label="Pilih PLTU untuk rekap bulanan"></select></div>
+      <div class="tbl-wrap"><table id="tbl-ym"></table></div>
+      <p class="hint" style="margin:10px 0 0">Januari–Maret dari sheet Rekap Excel; April dan seterusnya dari data harian (Excel + laporan online mitra). % akumulasi dihitung terhadap Target Waiver tahunan. *DO bulan berjalan pada baris total dihitung prorata sampai hari ini. Warna bilah % DO: <span style="color:var(--good-ink);font-weight:600">hijau</span> = mencapai/di atas DO, <span style="color:var(--crit-ink);font-weight:600">merah</span> = di bawah DO, <span style="color:var(--warn-ink);font-weight:600">kuning</span> = bulan berjalan.</p>
+    </div>
+  </section>
+  <!-- ===== MANAGER: per PLTU ===== -->
+  <section class="view" id="v-pltu" hidden>
+    <div class="plant-pick" id="plant-pick" role="group" aria-label="Pilih PLTU"></div>
+    <div class="panel" id="dm-panel">
+      <div class="panel-head ym-head"><div><h2 id="dm-title">Realisasi harian per mitra</h2><p id="dm-sub"></p></div>
+        <div class="row"><select id="dm-month" aria-label="Pilih bulan"></select><button class="btn ghost sm" type="button" id="dm-csv">Unduh CSV</button></div></div>
+      <div class="tbl-wrap dm-wrap"><table id="tbl-dm"></table></div>
+      <p class="hint" style="margin:10px 0 0">MT per hari. <span class="dm-on">Angka hijau</span> = laporan online mitra, angka biasa = dari Excel, kosong = tidak ada pengiriman. Kolom kiri: total harian, akumulasi bulan, dan % terhadap DO. "lama" = laporan tanpa nomor kontrak.</p>
+    </div>
+    <div class="panel" id="pf-panel">
+      <div class="panel-head ym-head"><div><h2 id="pf-title">Performa pasokan per mitra</h2><p id="pf-sub"></p></div>
+        <div class="row"><div class="seg" id="pf-mode" role="tablist" aria-label="Tampilan performa"><button type="button" role="tab" data-m="bulan">Per bulan</button><button type="button" role="tab" data-m="kontrak">Per kontrak</button></div>
+          <label class="chk" id="pf-rinci-wrap"><input type="checkbox" id="pf-rinci"> Rinci per kontrak</label>
+          <button class="btn ghost sm" type="button" id="pf-csv">Unduh CSV</button></div></div>
+      <div class="tbl-wrap pf-wrap"><table id="tbl-pf"></table></div>
+      <p class="hint" id="pf-note" style="margin:10px 0 0"></p>
+    </div>
+    <div class="kpis" id="pkpis"></div>
+    <div class="grid-2e">
+      <div class="panel">
+        <div class="panel-head"><h2>Akumulasi menuju target</h2><p>MT kumulatif 2026</p></div>
+        <div class="chart" id="ch-cum"></div>
+        <div class="legend"><span><i class="sw line" style="background:var(--bar)"></i>Realisasi kumulatif</span><span><i class="sw dash"></i>Proyeksi s/d 31 Des</span><span><i class="sw line"></i>Target Waiver</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Pasokan harian</h2><p>60 hari terakhir · MT</p></div>
+        <div class="chart" id="ch-daily"></div>
+        <div class="legend"><span><i class="sw"></i>Total harian</span><span><i class="sw avg"></i>Rata-rata 7 hari</span><span><i class="sw line"></i>Kebutuhan harian ke target Waiver</span></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h2>Kinerja mitra</h2><p>30 hari terakhir</p></div>
+        <div class="tbl-wrap"><table id="tbl-partners"></table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Realisasi bulanan vs DO</h2><p>MT</p></div>
+        <div class="chart" id="ch-month-plant"></div>
+        <div class="legend"><span><i class="sw"></i>Realisasi</span><span><i class="sw line"></i>DO</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <div class="panel-head"><h2>Peringatan &amp; mitigasi otomatis</h2><p>Dihitung dari data terbaru</p></div>
+        <div class="alerts" id="plant-alerts"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== INPUT (both roles) ===== -->
+  <section class="view" id="v-input" hidden>
+    <div class="grid-2" id="input-grid">
+      <div class="panel">
+        <div class="panel-head"><h2 id="in-title">Laporan harian pasokan</h2><p>Isi banyak hari sekaligus di tabel bulanan, atau satu hari lewat formulir</p></div>
+        <div class="notice warn" id="input-gate" hidden style="margin-bottom:12px"></div>
+        <div class="fields entry" style="margin-bottom:14px">
+          <div class="field"><label for="f-plant">PLTU tujuan</label><select id="f-plant" required></select></div>
+          <div class="field"><label for="f-partner">Nama mitra</label><select id="f-partner" required></select></div>
+          <div class="field full" id="wrap-new" hidden><label for="f-partner-new">Nama mitra baru</label><input id="f-partner-new" maxlength="60" placeholder="contoh: PT ABC"></div>
+          <div class="field" id="wrap-kontrak" hidden><label for="f-kontrak">Nomor kontrak</label><select id="f-kontrak"></select><span class="hint" id="kontrak-hint"></span></div>
+        </div>
+        <div class="seg" role="tablist" aria-label="Cara input">
+          <button type="button" role="tab" id="mode-bulk" aria-controls="bulk" aria-selected="true">Tabel bulanan</button>
+          <button type="button" role="tab" id="mode-day" aria-controls="entry-form" aria-selected="false">Satu hari</button>
+        </div>
+        <div id="bulk" role="tabpanel" aria-labelledby="mode-bulk">
+          <div class="bulk-tools">
+            <div class="field"><label for="b-month">Bulan</label><select id="b-month"></select></div>
+            <div class="field"><label for="b-jenis">Jenis biomassa</label><select id="b-jenis"><option value="CS">Cangkang sawit (CS)</option><option value="WC">Wood chip (WC)</option><option value="SD">Serbuk kayu (SD)</option><option value="PTK">PTK</option><option value="Lain">Lainnya</option></select></div>
+            <p class="hint">Ketik langsung di tabel, tekan <kbd>Enter</kbd> untuk turun ke hari berikutnya. Desimal boleh pakai koma atau titik (45,5 = 45.5). Bisa juga salin satu kolom angka dari Excel lalu tempel di kolom MT. Kosongkan MT untuk menghapus laporan online.</p>
+          </div>
+          <div class="notice warn" id="b-legacy" hidden style="margin-bottom:10px">Ini laporan lama yang tersimpan <strong>tanpa nomor kontrak</strong> (hanya bisa dilihat). Pilih nomor kontrak di atas lalu isi ulang tanggal yang sama — laporan lama untuk tanggal itu otomatis diganti, tidak terhitung dua kali.</div>
+          <div class="tbl-wrap"><table id="tbl-bulk"></table></div>
+          <div class="err" id="b-err" hidden></div>
+          <div class="bulk-bar" id="b-bar"><span id="b-status" class="hint">Belum ada perubahan</span><span class="row"><button class="btn ghost sm" type="button" id="b-cancel" disabled>Batalkan</button><button class="btn" type="button" id="b-save" disabled>Simpan perubahan</button></span></div>
+        </div>
+        <form class="entry" id="entry-form" role="tabpanel" aria-labelledby="mode-day" novalidate hidden>
+          <div class="fields">
+            <div class="field"><label for="f-date">Tanggal pengiriman</label><input type="date" id="f-date" required min="2026-01-01" max="2026-12-31"></div>
+            <div class="field"><label for="f-jenis">Jenis biomassa</label><select id="f-jenis"><option value="CS">Cangkang sawit (CS)</option><option value="WC">Wood chip (WC)</option><option value="SD">Serbuk kayu (SD)</option><option value="PTK">PTK</option><option value="Lain">Lainnya</option></select></div>
+            <div class="field"><label for="f-vol">Realisasi diterima PLTU (MT)</label><input type="text" id="f-vol" inputmode="decimal" autocomplete="off" required placeholder="contoh: 45,5 atau 45.5"></div>
+            <div class="field"><label for="f-rit">Jumlah ritase / truk</label><input type="text" id="f-rit" inputmode="numeric" autocomplete="off" placeholder="opsional"></div>
+            <div class="field"><label for="f-kendala">Kendala hari ini</label><select id="f-kendala"></select></div>
+            <div class="field"><label for="f-rencana">Rencana kirim besok (MT)</label><input type="text" id="f-rencana" inputmode="decimal" autocomplete="off" placeholder="opsional"></div>
+            <div class="field full"><label for="f-ket">Keterangan / detail kendala</label><textarea id="f-ket" maxlength="500" placeholder="contoh: 2 DT perbaikan, jalan km 12 longsor, antrian bongkar 5 jam"></textarea></div>
+          </div>
+          <div class="err" id="f-err" hidden></div>
+          <div class="row"><button class="btn" type="submit" id="f-submit">Simpan laporan</button><span class="hint" id="f-exist"></span></div>
+        </form>
+      </div>
+      <div style="display:grid;gap:20px;align-content:start;min-width:0">
+        <div class="panel" id="chk-panel">
+          <div class="panel-head"><h3 id="chk-title">Status laporan</h3><p id="chk-sub"></p></div>
+          <div class="checklist" id="checklist"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Riwayat input online</h3><p id="hist-sub">Mitra terpilih</p></div>
+          <div class="tbl-wrap"><table id="tbl-history"></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MANAGER: kendala ===== -->
+  <section class="view" id="v-kendala" hidden>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h2>Daftar kendala &amp; tindak lanjut</h2><p id="issue-count"></p></div>
+        <div class="filters" style="margin-bottom:14px">
+          <select id="flt-plant" aria-label="Filter PLTU"></select>
+          <select id="flt-status" aria-label="Filter status"><option value="">Semua status</option><option value="open">Belum ditangani</option><option value="proses">Dalam penanganan</option><option value="selesai">Selesai</option></select>
+          <select id="flt-cat" aria-label="Filter kategori"></select>
+        </div>
+        <div class="issues" id="issue-list"></div>
+      </div>
+      <div style="display:grid;gap:20px;align-content:start;min-width:0">
+        <div class="panel"><div class="panel-head"><h3>Kendala per kategori</h3><p>Semua sumber</p></div><div class="catbars" id="catbars"></div></div>
+        <div class="panel"><div class="panel-head"><h3>Cara kerja</h3></div>
+          <div class="hint" style="display:grid;gap:8px;color:var(--ink-2)">
+            <p style="margin:0">Kendala masuk dari laporan harian mitra, catatan di file Excel, dan peringatan sistem.</p>
+            <p style="margin:0">Status, PIC, dan tindak lanjut hanya terlihat oleh tim PLN EPI. Isi <strong>Pesan untuk mitra</strong> bila ingin tanggapan tampil di halaman mitra terkait.</p>
+          </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MANAGER: akses ===== -->
+  <section class="view" id="v-akses" hidden>
+    <div class="panel" id="sync-panel">
+      <div class="panel-head"><h2>Sinkron otomatis dari Excel Online</h2><p id="sync-sub"></p></div>
+      <div class="notice warn" id="sync-setup" hidden>Fitur sinkron belum aktif di database. Jalankan file <strong>SINKRON_EXCEL.sql</strong> dan pasang fungsi <strong>sinkron-excel</strong> (lihat PANDUAN).</div>
+      <form id="sync-form" class="entry" novalidate>
+        <div class="field"><label for="s-url">Link berbagi file Excel (OneDrive / SharePoint)</label><input id="s-url" type="url" inputmode="url" placeholder="https://pln365.sharepoint.com/:x:/... atau https://1drv.ms/x/..."></div>
+        <p class="hint" style="margin:0">Bagikan file dengan pilihan <strong>“Siapa saja yang memiliki tautan dapat melihat”</strong>. Data diperbarui otomatis setiap 15 menit tanpa login Microsoft. Laporan online mitra tidak ditimpa, dan target Waiver yang sudah Anda ubah tetap dipertahankan.</p>
+        <div class="row"><button class="btn" type="submit">Simpan link</button><button class="btn ghost" type="button" id="s-run">Sinkron sekarang</button><span class="err" id="s-err" hidden></span></div>
+      </form>
+      <div class="tbl-wrap" style="margin-top:12px"><table id="tbl-sync"></table></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Permintaan akses</h2><p id="req-count"></p></div>
+      <div class="tbl-wrap"><table id="tbl-req"></table></div>
+      <div id="kb-wrap" hidden style="margin-top:16px"><h3 style="margin:0 0 4px;font-size:15px">Permintaan kontrak baru</h3><p class="hint" style="margin:0 0 8px">Mitra eksisting mengajukan nomor kontrak tambahan di PLTU yang sama. Setelah disetujui, mitra bisa memilih kontrak ini saat melapor dan volumenya dicatat terpisah.</p><div class="tbl-wrap"><table id="tbl-kb"></table></div></div>
+      <div id="orphan-wrap" hidden style="margin-top:16px"><h3 style="margin:0 0 4px;font-size:15px">Akun belum melengkapi pendaftaran</h3><p class="hint" style="margin:0 0 8px">Sudah membuat akun tetapi belum mengirim nama perusahaan &amp; PLTU. Minta mitra masuk lagi untuk melengkapi, atau hapus akunnya agar nama pengguna bisa dipakai ulang.</p><div class="tbl-wrap"><table id="tbl-orphan"></table></div></div>
+    </div>
+    <div class="panel" id="induk-panel">
+      <div class="panel-head ym-head"><div><h2>Data induk mitra</h2><p>Singkatan EPI tetap menjadi kunci (sesuai kolom Excel). Lengkapi nama lengkap &amp; nama lain agar pendaftaran mitra tercocokkan otomatis.</p></div><input id="induk-q" type="search" placeholder="Cari mitra…" aria-label="Cari mitra" style="width:auto;min-width:200px"></div>
+      <div class="tbl-wrap"><table id="tbl-induk"></table></div>
+      <p class="hint" style="margin:10px 0 0">Nomor kontrak dibaca otomatis dari baris kedua header tiap sheet Excel; kontrak yang dipakai mitra saat mendaftar ditambahkan otomatis setelah Anda setujui. Nama lain dipisah dengan koma. Dua nama yang sebenarnya satu perusahaan (misalnya nama lengkap di satu sheet dan singkatan di sheet lain): klik <strong>Ubah / gabung singkatan</strong> pada nama yang ingin dipensiunkan, lalu pilih singkatan tujuannya.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Mitra terdaftar</h2><p>Kepatuhan lapor 14 hari terakhir</p></div>
+      <div class="tbl-wrap"><table id="tbl-reg"></table></div>
+      <p class="hint" style="margin:8px 0 0"><strong>Cabut akses</strong> menonaktifkan sementara (bisa diaktifkan lagi). <strong>Hapus akun</strong> menghapus login secara permanen; laporan yang sudah diinput tetap tersimpan dengan nama pelapornya, dan nama pengguna bisa dipakai mendaftar ulang.</p>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h2>Pengumuman untuk mitra</h2></div>
+        <form id="ann-form" class="entry" novalidate>
+          <div class="fields">
+            <div class="field"><label for="a-judul">Judul</label><input id="a-judul" maxlength="80" placeholder="contoh: Jadwal bongkar selama Natal"></div>
+            <div class="field"><label for="a-plant">Ditujukan ke</label><select id="a-plant"></select></div>
+            <div class="field full"><label for="a-isi">Isi pengumuman</label><textarea id="a-isi" maxlength="800"></textarea></div>
+          </div>
+          <div class="row"><button class="btn" type="submit">Terbitkan</button><span class="err" id="a-err" hidden></span></div>
+        </form>
+        <div style="display:grid;gap:12px;margin-top:16px" id="ann-list"></div>
+      </div>
+      <div style="display:grid;gap:20px;align-content:start;min-width:0">
+        <div class="panel">
+          <div class="panel-head"><h3>Cara memberi akses</h3></div>
+          <ol class="steps">
+            <li>Kirim alamat situs ini ke PIC mitra. Mitra membuat akun sendiri lewat <strong>Daftar akun baru</strong>.</li>
+            <li>Setelah masuk, mitra memilih PLTU dan nama perusahaannya, lalu mengirim permintaan akses.</li>
+            <li>Setujui di tabel di atas. Anda bisa mengoreksi PLTU atau nama mitra sebelum menyetujui.</li>
+            <li>Mitra hanya bisa membaca dan mengisi data perusahaannya sendiri. Pembatasan ini dijaga oleh database, bukan hanya tampilan.</li>
+            <li>Staf PLN EPI mendaftar dengan mencentang "Saya staf PLN EPI", lalu Anda setujui sebagai staf.</li>
+          </ol>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Tim manager PLN EPI</h3><p>Akun dengan akses penuh</p></div>
+          <div class="tbl-wrap"><table id="tbl-staff"></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap" id="foot"></footer>
+<div id="tip" hidden></div>
+<div id="toast" hidden></div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js?v=202611301416"></script>
+<script src="app-test.js?v=1"></script>
+</body>
+</html>

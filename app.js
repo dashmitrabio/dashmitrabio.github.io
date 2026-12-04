@@ -474,6 +474,7 @@ function renderRingkasan(){
   renderMonth();
   renderYearMonths();
   renderAktivitas();
+  try{ renderJenis(); }catch(e){ console.error(e); }
   renderNotSubmitted();
   const akum=ps.reduce((a,p)=>a+p.akum,0), tg=ps.reduce((a,p)=>a+p.target,0);
   const proj=ps.reduce((a,p)=>a+p.proj,0), r30=ps.reduce((a,p)=>a+p.r30,0), need=Math.max(0,tg-akum)/M.rem;
@@ -739,6 +740,49 @@ function initCari(){ if(S.cariInit) return; S.cariInit=true;
   document.addEventListener('click',e=>{ const a=e.target.closest('[data-mitra]'); if(!a||!isMgr()) return; e.preventDefault(); e.stopPropagation(); openProfil(a.dataset.mitra); },true);
   document.addEventListener('keydown',e=>{ if(!isMgr()||S.preview) return; const tag=(e.target.tagName||'').toLowerCase(); const typing=tag==='input'||tag==='textarea'||tag==='select'||e.target.isContentEditable;
     if((e.key==='/'&&!typing)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){ e.preventDefault(); if(!$('#dlg-cari').open) openCari(); } });
+}
+
+/* ---------- sebaran jenis biomassa ---------- */
+const JN_COL={CS:'#c98a1b',WC:'#2e7d4f',SD:'#8a5a3b',PTK:'#7b5ea7','SD/WC':'#3c8d93'};
+const JN_ORDER=['CS','WC','SD','PTK','SD/WC'];
+function jenisOptions(cur){ const known=new Set([...JENIS_OPS.map(x=>x[0]),'SD/WC',...(S.partnersRaw||[]).map(p=>p.jenis).filter(Boolean)]);
+  return `<option value="">— jenis —</option>`+[...known].map(j=>`<option value="${esc(j)}" ${j===cur?'selected':''}>${esc(jenisNama(j))}</option>`).join(''); }
+function jenisNama(j){ if(!j) return 'Belum ditentukan'; if(String(j).includes('/')) return 'Campuran '+j; return JENIS_L[j]?`${JENIS_L[j]} (${j})`:j; }
+const jnColor=j=>JN_COL[j]||(j?'#6b7c86':'#c3cbd0');
+function renderJenis(){
+  const M=S.M; if(!$('#jn-panel')) return;
+  const ps=$('#jn-plant'), pm=$('#jn-month');
+  if(!pm.options.length||pm.dataset.cur!==String(M.curM)){ const keep=pm.value; pm.dataset.cur=String(M.curM);
+    pm.innerHTML=`<option value="all">Apr–${MONTHS[M.curM]} 2026</option>`+Array.from({length:M.curM-2},(_,i)=>M.curM-i).map(i=>`<option value="${i}">${MONTHS_L[i]} 2026</option>`).join(''); if(keep) pm.value=keep; pm.onchange=renderJenis; }
+  if(!ps.options.length){ ps.innerHTML='<option value="">Semua PLTU</option>'+M.plants.map(p=>`<option>${esc(p.name)}</option>`).join(''); ps.onchange=renderJenis; }
+  const mSel=pm.value, pSel=ps.value;
+  const agg=new Map(), byM=new Map(), byP=new Map(), mitra=new Map(), plants=new Map();
+  for(const r of S.rows||[]){ const v=+r.volume||0; if(v<=0) continue; const pa=S.pById.get(r.partner_id); if(!pa) continue;
+    const mi=+r.tanggal.slice(5,7)-1; if(mi<3) continue; if(mSel!=='all'&&mi!==+mSel) continue; if(pSel&&pa.plant!==pSel) continue;
+    const j=r.jenis||pa.jenis||'';
+    agg.set(j,(agg.get(j)||0)+v);
+    const mm=byM.get(mi)||new Map(); mm.set(j,(mm.get(j)||0)+v); byM.set(mi,mm);
+    const pp=byP.get(pa.plant)||new Map(); pp.set(j,(pp.get(j)||0)+v); byP.set(pa.plant,pp);
+    (mitra.get(j)||mitra.set(j,new Set()).get(j)).add(pa.name); (plants.get(j)||plants.set(j,new Set()).get(j)).add(pa.plant); }
+  const keys=[...agg.keys()].sort((a,b)=>{ const ia=JN_ORDER.indexOf(a), ib=JN_ORDER.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib)||(agg.get(b)-agg.get(a)); }).sort((a,b)=>(a===''?1:0)-(b===''?1:0));
+  const tot=[...agg.values()].reduce((a,b)=>a+b,0)||1;
+  const short=j=>j?(String(j).includes('/')?j:JENIS_L[j]||j):'Belum ditentukan';
+  $('#jn-sub').textContent=`Volume realisasi menurut jenis biomassa · ${mSel==='all'?'April s/d '+MONTHS_L[M.curM]+' 2026':MONTHS_L[+mSel]+' 2026'}${pSel?' · PLTU '+pSel:' · semua PLTU'}`;
+  $('#jn-cards').innerHTML=keys.map(j=>`<div class="jn-card" style="--jc:${jnColor(j)}"><span class="jn-dot"></span><div><div class="jn-n">${esc(short(j))}${j&&!String(j).includes('/')?` <span class="hint">${esc(j)}</span>`:''}</div><b>${f0(agg.get(j))} <small>MT</small></b><span class="hint">${pct(agg.get(j)/tot)} · ${mitra.get(j).size} mitra · ${plants.get(j).size} PLTU</span></div></div>`).join('')||'<p class="empty">Belum ada realisasi.</p>';
+  $('#jn-share').innerHTML=keys.map(j=>`<i style="width:${agg.get(j)/tot*100}%;background:${jnColor(j)}" title="${esc(short(j))}: ${f0(agg.get(j))} MT (${pct(agg.get(j)/tot)})"></i>`).join('');
+  // bulanan bertumpuk
+  const ms=[]; for(let i=3;i<=M.curM;i++) if(mSel==='all'||i===+mSel) ms.push(i);
+  const mx=Math.max(1,...ms.map(i=>[...(byM.get(i)||new Map()).values()].reduce((a,b)=>a+b,0)));
+  $('#jn-bars').innerHTML=mSel==='all'?ms.map(i=>{ const mm=byM.get(i)||new Map(); const t=[...mm.values()].reduce((a,b)=>a+b,0);
+      return `<div class="jb${i===M.curM?' cur':''}" title="${MONTHS_L[i]}: ${f0(t)} MT${keys.filter(j=>mm.get(j)).map(j=>`\n${short(j)}: ${f0(mm.get(j))} MT (${pct(mm.get(j)/(t||1))})`).join('')}"><span class="v">${t?f0(t):''}</span><div class="stk" style="height:${t/mx*100}%">${keys.slice().reverse().map(j=>mm.get(j)?`<i style="flex:${mm.get(j)};background:${jnColor(j)}"></i>`:'').join('')}</div><span class="l">${MONTHS[i]}</span></div>`; }).join(''):'';
+  $('#jn-bars').hidden=mSel!=='all';
+  // tabel per PLTU
+  const pl=M.plants.map(p=>p.name).filter(n=>byP.has(n));
+  $('#tbl-jn').innerHTML=`<thead><tr><th>PLTU</th>${keys.map(j=>`<th class="r"><span class="jn-sw" style="background:${jnColor(j)}"></span>${esc(j||'?')}</th>`).join('')}<th class="r">Total</th><th>Komposisi</th></tr></thead><tbody>${pl.map(n=>{ const pp=byP.get(n); const t=[...pp.values()].reduce((a,b)=>a+b,0);
+      return `<tr><td><strong>${esc(n)}</strong></td>${keys.map(j=>`<td class="r num">${pp.get(j)?f0(pp.get(j))+`<br><span class="hint">${pct(pp.get(j)/t)}</span>`:'<span class="hint">–</span>'}</td>`).join('')}<td class="r num"><b>${f0(t)}</b></td><td><div class="jn-share sm">${keys.map(j=>pp.get(j)?`<i style="width:${pp.get(j)/t*100}%;background:${jnColor(j)}"></i>`:'').join('')}</div></td></tr>`; }).join('')}</tbody>
+    <tfoot><tr><td>Total</td>${keys.map(j=>`<td class="r num">${f0(agg.get(j))}<br><span class="hint">${pct(agg.get(j)/tot)}</span></td>`).join('')}<td class="r num">${f0(tot===1&&!agg.size?0:tot)}</td><td></td></tr></tfoot>`;
+  const noJ=(S.partnersRaw||[]).filter(p=>!p.jenis).map(p=>p.name+' ('+p.plant+')');
+  $('#jn-note').innerHTML=`Jenis diambil dari kolom mitra di Excel (CS / WC / SD) atau dari laporan online mitra. ${agg.has('SD/WC')?'"Campuran SD/WC" = mitra yang di Excel tercatat memasok keduanya tanpa rincian. ':''}Januari–Maret tidak dirinci per mitra di Excel, jadi tidak masuk hitungan ini.${noJ.length?` Mitra tanpa jenis: ${esc(noJ.join(', '))} — atur di <b>Mitra & Akses → Data induk</b>.`:''}`;
 }
 
 /* ---------- input tabel bulanan ---------- */
@@ -1359,19 +1403,22 @@ function renderInduk(){
   const names=[...by.keys()].sort((a,b)=>normCo(a).localeCompare(normCo(b))).filter(n=>{ if(!q) return true; const g=by.get(n)[0]; return [n,g.nama_lengkap,...(g.alias||[])].some(x=>normCo(x).includes(q)); });
   const ak=n=>{ const g=by.get(n); return g.find(x=>x.nama_lengkap)?.nama_lengkap||''; };
   tb.innerHTML=`<thead><tr><th>Singkatan EPI</th><th>PLTU · nomor kontrak</th><th>Nama lengkap perusahaan</th><th>Nama lain (pisah koma)</th><th></th></tr></thead><tbody>${names.map(n=>{ const g=by.get(n).sort((a,b)=>plantRank(a.plant)-plantRank(b.plant)); const al=[...new Set(g.flatMap(x=>x.alias||[]))];
-    return `<tr data-n="${esc(n)}"><td><strong>${esc(n)}</strong></td><td class="hint">${g.map(x=>`${esc(x.plant)}${[...(x.kontrak||[]),...(x.kontrak_tambahan||[])].length?' · <span class="mono">'+esc([...(x.kontrak||[]),...(x.kontrak_tambahan||[])].join(', '))+'</span>':''}`).join('<br>')}</td>
+    return `<tr data-n="${esc(n)}"><td><strong>${esc(n)}</strong></td><td class="hint">${g.map(x=>`<div class="ind-pl">${esc(x.plant)}${[...(x.kontrak||[]),...(x.kontrak_tambahan||[])].length?' · <span class="mono">'+esc([...(x.kontrak||[]),...(x.kontrak_tambahan||[])].join(', '))+'</span>':''} <select data-jn="${x.id}" aria-label="Jenis biomassa ${esc(n)} di ${esc(x.plant)}">${jenisOptions(x.jenis)}</select></div>`).join('')}</td>
       <td><input data-f="nl" maxlength="120" value="${esc(ak(n))}" placeholder="belum diisi" aria-label="Nama lengkap ${esc(n)}"></td>
       <td><input data-f="al" maxlength="300" placeholder="—" value="${esc(al.join(', '))}" aria-label="Nama lain ${esc(n)}"></td>
       <td style="white-space:nowrap"><button class="btn sm" data-save type="button" disabled>Simpan</button> <button class="btn ghost sm" data-merge type="button">Ubah / gabung singkatan</button></td></tr>`; }).join('')}</tbody><datalist id="dl-singkatan">${[...by.keys()].sort().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
   $('#induk-q').oninput=()=>renderInduk();
-  tb.querySelectorAll('tr[data-n]').forEach(tr=>{ const b=tr.querySelector('[data-save]'); const o0=[tr.querySelector('[data-f=nl]').value,tr.querySelector('[data-f=al]').value].join('|');
-    tr.querySelectorAll('input').forEach(i=>i.oninput=()=>{ const ch=[tr.querySelector('[data-f=nl]').value,tr.querySelector('[data-f=al]').value].join('|')!==o0; b.disabled=!ch; tr.classList.toggle('dirty',ch); });
+  tb.querySelectorAll('tr[data-n]').forEach(tr=>{ const b=tr.querySelector('[data-save]'); const sig=()=>[tr.querySelector('[data-f=nl]').value,tr.querySelector('[data-f=al]').value,...[...tr.querySelectorAll('[data-jn]')].map(x=>x.value)].join('|'); const o0=sig();
+    tr.querySelectorAll('input,select[data-jn]').forEach(i=>i.oninput=i.onchange=()=>{ const ch=sig()!==o0; b.disabled=!ch; tr.classList.toggle('dirty',ch); });
     tr.querySelector('[data-merge]').onclick=()=>gabungUI(tr,by);
     b.onclick=async()=>{ b.disabled=true; const n=tr.dataset.n; const nl=tr.querySelector('[data-f=nl]').value.trim()||null; const al=[...new Set(tr.querySelector('[data-f=al]').value.split(',').map(x=>x.trim()).filter(Boolean))].slice(0,10);
       const bentrok=al.filter(a=>[...by.keys()].some(k=>k!==n&&normCo(k)===normCo(a)));
       if(bentrok.length){ toast(`"${bentrok[0]}" adalah singkatan mitra lain. Pakai tombol "Ubah / gabung singkatan" untuk menyatukannya.`); b.disabled=false; return; }
       const {error}=await S.sb.from('partners').update({nama_lengkap:nl,alias:al}).eq('name',n);
-      if(error){ toast(errMsg(error)); b.disabled=false; return; } toast('Data '+n+' disimpan'); tr.classList.remove('dirty'); document.activeElement?.blur?.(); await reload(); }; });
+      if(error){ toast(errMsg(error)); b.disabled=false; return; }
+      for(const sel of tr.querySelectorAll('[data-jn]')){ const pid=+sel.dataset.jn, v=sel.value||null; const cur=S.pById.get(pid)?.jenis||null; if(v===cur) continue;
+        const {error:ej}=await S.sb.from('partners').update({jenis:v}).eq('id',pid); if(ej){ toast(errMsg(ej)); b.disabled=false; return; } }
+      toast('Data '+n+' disimpan'); tr.classList.remove('dirty'); document.activeElement?.blur?.(); await reload(); }; });
 }
 function gabungUI(tr,by){
   const n=tr.dataset.n; const cell=tr.lastElementChild; if(cell.querySelector('.gb')) return;

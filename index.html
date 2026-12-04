@@ -567,6 +567,33 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .jn:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
 .jn-lain{flex:1 1 100%;margin-top:2px}
 .jn-lain[hidden]{display:none}
+
+/* sebaran jenis biomassa */
+.jn-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px}
+.jn-card{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-left:5px solid var(--jc);border-radius:10px;padding:10px 12px}
+.jn-card .jn-dot{display:none}
+.jn-card .jn-n{font-weight:600;font-size:13px}
+.jn-card b{display:block;font-size:20px;font-variant-numeric:tabular-nums;margin:2px 0}
+.jn-card b small{font-size:12px;color:var(--muted);font-weight:500}
+.jn-card .hint{font-size:12px}
+.jn-share{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--surface-2);margin-bottom:14px}
+.jn-share i{display:block;height:100%}
+.jn-share.sm{height:10px;min-width:120px;margin:0}
+.jn-bars{display:flex;gap:8px;align-items:flex-end;height:170px;margin-bottom:14px;padding-top:6px}
+.jn-bars[hidden]{display:none}
+.jb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
+.jb .stk{width:100%;max-width:54px;display:flex;flex-direction:column;border-radius:4px 4px 0 0;overflow:hidden;min-height:1px}
+.jb .stk i{display:block;min-height:1px}
+.jb.cur .stk{opacity:.6}
+.jb .v{font-size:11px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.jb .l{font-size:11px;color:var(--muted)}
+.jn-sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:baseline}
+.jn-t{font-size:13px}
+.jn-t td,.jn-t th{padding:6px 8px;white-space:nowrap}
+.jn-t td .hint{font-size:11px}
+.jn-t tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.ind-pl{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:2px 0}
+.ind-pl select{width:auto;padding:2px 6px;font-size:12px;height:auto}
 </style>
 </head>
 <body>
@@ -753,6 +780,15 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
       <div class="panel-head ym-head"><div><h2 id="ym-title">Rekap bulanan &amp; akumulasi</h2><p id="ym-sub"></p></div><select id="ym-plant" aria-label="Pilih PLTU untuk rekap bulanan"></select></div>
       <div class="tbl-wrap"><table id="tbl-ym"></table></div>
       <p class="hint" style="margin:10px 0 0">Januari–Maret dari sheet Rekap Excel; April dan seterusnya dari data harian (Excel + laporan online mitra). % akumulasi dihitung terhadap Target Waiver tahunan. *DO bulan berjalan pada baris total dihitung prorata sampai hari ini. Warna bilah % DO: <span style="color:var(--good-ink);font-weight:600">hijau</span> = mencapai/di atas DO, <span style="color:var(--crit-ink);font-weight:600">merah</span> = di bawah DO, <span style="color:var(--warn-ink);font-weight:600">kuning</span> = bulan berjalan.</p>
+    </div>
+    <div class="panel" id="jn-panel">
+      <div class="panel-head ym-head"><div><h2>Sebaran jenis biomassa</h2><p id="jn-sub"></p></div>
+        <div class="row"><select id="jn-plant" aria-label="Filter PLTU"></select><select id="jn-month" aria-label="Periode"></select></div></div>
+      <div class="jn-cards" id="jn-cards"></div>
+      <div class="jn-share" id="jn-share" aria-hidden="true"></div>
+      <div class="jn-bars" id="jn-bars"></div>
+      <div class="tbl-wrap"><table id="tbl-jn" class="jn-t"></table></div>
+      <p class="hint" id="jn-note" style="margin:10px 0 0"></p>
     </div>
     <div class="panel" id="ak-panel">
       <div class="panel-head ym-head"><div><h2>Aktivitas input terbaru</h2><p id="ak-sub"></p></div>
@@ -986,6 +1022,6 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=202611301416"></script>
-<script src="app.js?v=202612041500"></script>
+<script src="app.js?v=202612041530"></script>
 </body>
 </html>

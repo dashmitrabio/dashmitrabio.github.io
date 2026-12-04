@@ -587,14 +587,14 @@ function renderPerforma(P){
   $('#pf-mode').querySelectorAll('button').forEach(b=>{ b.setAttribute('aria-selected',String(b.dataset.m===PF.mode)); b.onclick=()=>{ PF.mode=b.dataset.m; renderPerforma(curPlant()); }; });
   $('#pf-rinci').checked=PF.rinci; $('#pf-rinci').onchange=e=>{ PF.rinci=e.target.checked; renderPerforma(curPlant()); };
   $('#pf-rinci-wrap').hidden=PF.mode!=='bulan';
-  const xs=P.plist.filter(x=>x.ytd>0||kontrakOf(S.pByKey.get(P.name+'|'+x.name)).length);
+  const xs=P.plist.filter(x=>{ const pa=S.pByKey.get(P.name+'|'+x.name); return x.ytd>0||kontrakOf(pa).length||(pa&&rbOf(pa.id)?.some(v=>v>0)); });
   const q=v=>`"${String(v).replace(/"/g,'""')}"`, nn=v=>v==null||v===''?'':String(Math.round(v*1000)/1000).replace('.',',');
   let csv=[], fname='';
   if(PF.mode==='bulan'){
-    const ms=[]; for(let i=3;i<=M.curM;i++) ms.push(i);
+    const ms=[]; for(let i=0;i<=M.curM;i++) ms.push(i);
     const tot=new Array(12).fill(0);
     const mon=ser=>{ const a=new Array(12).fill(0); for(const [d,v] of ser) a[+d.slice(5,7)-1]+=v; return a; };
-    const trend=a=>{ const i=M.curM-1, j=M.curM-2; if(j<3||!(a[j]>0)) return null; return (a[i]-a[j])/a[j]; };
+    const trend=a=>{ const i=M.curM-1, j=M.curM-2; if(j<0||!(a[j]>0)) return null; return (a[i]-a[j])/a[j]; };
     const full=ms.filter(i=>i<M.curM).length||1;
     const rowHTML=(name,sub,a,cls)=>{ const mx=Math.max(...ms.map(i=>a[i]),0)||1; const ytd=ms.reduce((s,i)=>s+a[i],0); const tr=trend(a);
       const avg=ms.filter(i=>i<M.curM).reduce((s,i)=>s+a[i],0)/full;
@@ -603,7 +603,7 @@ function renderPerforma(P){
         <td class="r num tot">${f0(ytd)}</td><td class="r num">${f0(avg)}</td><td class="r num">${cls?'':pct(P.akum>0?ytd/ms.reduce((s,i)=>s+P.monthly[i],0):0)}</td><td class="r">${tr==null||cls?'<span class="hint">–</span>':`<span class="tr ${tr>=0.05?'up':tr<=-0.05?'dn':''}">${tr>=0.05?'▲':tr<=-0.05?'▼':'■'} ${Math.round(Math.abs(tr)*100)}%</span>`}</td></tr>`; };
     let body='';
     csv.push(['Mitra','Kontrak',...ms.map(i=>MONTHS_L[i]+' 2026'),'Total Apr–'+MONTHS[M.curM]].map(q).join(';'));
-    for(const X of xs){ const a=mon(X.byDate); ms.forEach(i=>tot[i]+=a[i]); body+=rowHTML(X.name,'',a);
+    for(const X of xs){ const a=mon(X.byDate); const q1=rbOf(S.pByKey.get(P.name+'|'+X.name)?.id); if(q1) for(let i=0;i<3;i++) a[i]+=q1[i]; ms.forEach(i=>tot[i]+=a[i]); body+=rowHTML(X.name,'',a);
       csv.push([X.name,'',...ms.map(i=>nn(a[i])),nn(ms.reduce((s,i)=>s+a[i],0))].map(q).join(';'));
       const {ser}=pfKontrakSeries(P,X);
       if(PF.rinci&&ser.size>1) for(const [k,sr] of ser){ const b=mon(sr); if(!ms.some(i=>b[i]>0)) continue; body+=rowHTML(X.name,k===''?'belum terinci (Excel/lama)':k,b,'sub');
@@ -615,8 +615,8 @@ function renderPerforma(P){
       <tfoot><tr><td>Total PLTU</td>${ms.map(i=>`<td class="r num">${f0(tot[i])}</td>`).join('')}<td class="r num">${f0(ms.reduce((s,i)=>s+tot[i],0))}</td><td colspan="3"></td></tr>
       <tr class="do"><td>DO</td>${ms.map((i,j)=>`<td class="r num">${doA[j]?f0(doA[j]):'–'}</td>`).join('')}<td class="r num">${f0(doA.reduce((a,b)=>a+b,0))}</td><td colspan="3"></td></tr>
       <tr class="do"><td>% DO</td>${ms.map((i,j)=>{ const r=doA[j]?tot[i]/doA[j]:null; return `<td class="r num ${r==null?'':r>=1?'ok':i===M.curM?'':'bad'}">${r==null?'–':Math.round(r*100)+'%'}</td>`; }).join('')}<td colspan="4"></td></tr></tfoot>`;
-    $('#pf-sub').textContent=`MT per bulan, April s/d ${MONTHS_L[M.curM]} 2026 · *bulan berjalan s/d ${dLabel(M.asOf)}`;
-    $('#pf-note').innerHTML=`Warna sel makin pekat = makin besar dibanding bulan lain mitra yang sama. Tren = ${MONTHS_L[Math.max(0,M.curM-1)]} dibanding ${MONTHS_L[Math.max(0,M.curM-2)]}. Januari–Maret tidak dirinci per mitra (hanya total PLTU di sheet Rekap).`;
+    $('#pf-sub').textContent=`MT per bulan, Januari s/d ${MONTHS_L[M.curM]} 2026 · *bulan berjalan s/d ${dLabel(M.asOf)}`;
+    $('#pf-note').innerHTML=`Warna sel makin pekat = makin besar dibanding bulan lain mitra yang sama. Tren = ${MONTHS_L[Math.max(0,M.curM-1)]} dibanding ${MONTHS_L[Math.max(0,M.curM-2)]}. Januari–Maret per mitra dari file Nominasi Rakor (total bulanan, tanpa rincian kontrak); April dan seterusnya dari data harian.`;
     fname=`Performa bulanan mitra ${P.name} 2026.csv`;
   } else {
     const canEdit=isMgr()&&!S.preview; const t=M.asOf; const rows=[];
@@ -698,11 +698,11 @@ function openProfil(name){
   const idx=mitraIndex(); const c=idx.get(name); if(!c) return; const M=S.M; const dlg=$('#dlg-profil');
   const ids=new Set(c.ps.map(p=>p.id)); const rows=(S.rows||[]).filter(r=>ids.has(r.partner_id));
   const per=c.ps.map(p=>{ const P=M.pm.get(p.plant); const X=P?.partners.get(p.name); return {p,P,X}; }).sort((a,b)=>(b.X?.ytd||0)-(a.X?.ytd||0));
-  const ytd=per.reduce((s,o)=>s+(o.X?.ytd||0),0), s30=per.reduce((s,o)=>s+(o.X?.s30||0),0);
+  const ytd=per.reduce((s,o)=>s+(o.X?.ytd||0)+(rbOf(o.p.id)||[0,0,0]).slice(0,3).reduce((a,b)=>a+b,0),0), s30=per.reduce((s,o)=>s+(o.X?.s30||0),0);
   const last=per.map(o=>o.X?.lastDate).filter(Boolean).sort().pop();
   const rank={aktif:0,melambat:1,pasif:2,nonaktif:3}; const best=per.map(o=>o.X?.status||'nonaktif').sort((a,b)=>rank[a]-rank[b])[0]||'nonaktif';
-  const mon=new Array(12).fill(0); for(const o of per) if(o.X) for(const [d,v] of o.X.byDate) mon[+d.slice(5,7)-1]+=v;
-  const ms=[]; for(let i=3;i<=M.curM;i++) ms.push(i); const mx=Math.max(...ms.map(i=>mon[i]),1);
+  const mon=new Array(12).fill(0); for(const o of per){ if(o.X) for(const [d,v] of o.X.byDate) mon[+d.slice(5,7)-1]+=v; const q1=rbOf(o.p.id); if(q1) for(let i=0;i<3;i++) mon[i]+=q1[i]; }
+  const ms=[]; for(let i=0;i<=M.curM;i++) ms.push(i); const mx=Math.max(...ms.map(i=>mon[i]),1);
   // kontrak
   const kRows=[]; for(const o of per){ if(!o.X) { kontrakOf(o.p).forEach(k=>kRows.push({pl:o.p.plant,k,real:0,info:S.ki?.get(o.p.id+'|'+k)})); continue; }
     const {ser}=pfKontrakSeries(o.P,o.X); for(const [k,sr] of ser){ const info=S.ki?.get(o.p.id+'|'+k); const from=info?.mulai||'2026-01-01', to=info?.selesai||'2026-12-31'; let real=0; for(const [d,v] of sr) if(d>=from&&d<=to) real+=v; if(k===''&&real<=0) continue; kRows.push({pl:o.p.plant,k,real,info}); } }
@@ -715,7 +715,7 @@ function openProfil(name){
     <div class="pr-head"><div><h2>${esc(c.name)}</h2>${c.full?`<p class="pr-full">${esc(c.full)}</p>`:''}
       <p class="hint">${[...new Set([...c.jenis].flatMap(j=>String(j).split('/')))].map(j=>`<span class="chip">${esc(JENIS_L[j.trim()]||j)}</span>`).join(' ')} ${c.alias.size?'Nama lain: '+esc([...c.alias].join(', ')):''}</p></div>
       <span class="pill ${PSTAT_C[best]}">${PSTAT_L[best]}</span></div>
-    <div class="pr-kpi"><div><b>${f0(ytd)}</b><span>MT 2026 (Apr–kini)</span></div><div><b>${f0(s30)}</b><span>MT 30 hari terakhir</span></div><div><b>${last?dLabel(last):'–'}</b><span>pengiriman terakhir</span></div><div><b>${c.ps.length}</b><span>PLTU dipasok</span></div></div>
+    <div class="pr-kpi"><div><b>${f0(ytd)}</b><span>MT 2026 (Jan–kini)</span></div><div><b>${f0(s30)}</b><span>MT 30 hari terakhir</span></div><div><b>${last?dLabel(last):'–'}</b><span>pengiriman terakhir</span></div><div><b>${c.ps.length}</b><span>PLTU dipasok</span></div></div>
     <h3>Per PLTU</h3>
     <div class="tbl-wrap"><table class="pr-t"><thead><tr><th>PLTU</th><th class="r">2026</th><th class="r">30 hari</th><th class="r">Porsi PLTU</th><th class="r">Terakhir</th><th>Status</th></tr></thead><tbody>${per.map(o=>`<tr class="click" data-plant="${esc(o.p.plant)}" title="Buka PLTU ${esc(o.p.plant)}"><td><strong>${esc(o.p.plant)}</strong>${o.p.name!==c.name?'':''}</td><td class="r num">${f0(o.X?.ytd||0)}</td><td class="r num">${f0(o.X?.s30||0)}</td><td class="r num">${o.X?pct(o.X.share):'–'}</td><td class="r num">${o.X?.lastDate?dLabel(o.X.lastDate):'–'}</td><td><span class="pill ${PSTAT_C[o.X?.status||'nonaktif']}">${PSTAT_L[o.X?.status||'nonaktif']}</span></td></tr>`).join('')}</tbody></table></div>
     <h3>Pasokan bulanan <span class="hint">(semua PLTU)</span></h3>
@@ -766,13 +766,14 @@ function renderJenis(){
   const M=S.M; if(!$('#jn-panel')) return;
   const ps=$('#jn-plant'), pm=$('#jn-month');
   if(!pm.options.length||pm.dataset.cur!==String(M.curM)){ const keep=pm.value; pm.dataset.cur=String(M.curM);
-    pm.innerHTML=`<option value="all">Apr–${MONTHS[M.curM]} 2026</option>`+Array.from({length:M.curM-2},(_,i)=>M.curM-i).map(i=>`<option value="${i}">${MONTHS_L[i]} 2026</option>`).join(''); if(keep) pm.value=keep; pm.onchange=renderJenis; }
+    pm.innerHTML=`<option value="all">Jan–${MONTHS[M.curM]} 2026</option><option value="q1">Jan–Mar 2026</option>`+Array.from({length:M.curM+1},(_,i)=>M.curM-i).map(i=>`<option value="${i}">${MONTHS_L[i]} 2026</option>`).join(''); if(keep) pm.value=keep; pm.onchange=renderJenis; }
   if(!ps.options.length){ ps.innerHTML='<option value="">Semua PLTU</option>'+M.plants.map(p=>`<option>${esc(p.name)}</option>`).join(''); ps.onchange=renderJenis; }
   const mSel=pm.value, pSel=ps.value;
   const agg=new Map(), byM=new Map(), byP=new Map(), mitra=new Map(), plants=new Map();
-  for(const r of S.rows||[]){ const v=+r.volume||0; if(v<=0) continue; const pa=S.pById.get(r.partner_id); if(!pa) continue;
-    const mi=+r.tanggal.slice(5,7)-1; if(mi<3) continue; if(mSel!=='all'&&mi!==+mSel) continue; if(pSel&&pa.plant!==pSel) continue;
-    const j=r.jenis||pa.jenis||'';
+  const src=[...(S.rows||[]).map(r=>({pid:r.partner_id,mi:+r.tanggal.slice(5,7)-1,v:+r.volume||0,j:r.jenis})),...(S.rb||[]).map(r=>({pid:r.partner_id,mi:r.bulan-1,v:+r.volume||0,j:r.jenis}))];
+  for(const r of src){ const v=r.v; if(v<=0) continue; const pa=S.pById.get(r.pid); if(!pa) continue;
+    const mi=r.mi; if(mSel==='q1'?mi>2:(mSel!=='all'&&mi!==+mSel)) continue; if(pSel&&pa.plant!==pSel) continue;
+    const j=r.j||pa.jenis||'';
     agg.set(j,(agg.get(j)||0)+v);
     const mm=byM.get(mi)||new Map(); mm.set(j,(mm.get(j)||0)+v); byM.set(mi,mm);
     const pp=byP.get(pa.plant)||new Map(); pp.set(j,(pp.get(j)||0)+v); byP.set(pa.plant,pp);
@@ -780,22 +781,22 @@ function renderJenis(){
   const keys=[...agg.keys()].sort((a,b)=>{ const ia=JN_ORDER.indexOf(a), ib=JN_ORDER.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib)||(agg.get(b)-agg.get(a)); }).sort((a,b)=>(a===''?1:0)-(b===''?1:0));
   const tot=[...agg.values()].reduce((a,b)=>a+b,0)||1;
   const short=j=>j?(String(j).includes('/')?j:JENIS_L[j]||j):'Belum ditentukan';
-  $('#jn-sub').textContent=`Volume realisasi menurut jenis biomassa · ${mSel==='all'?'April s/d '+MONTHS_L[M.curM]+' 2026':MONTHS_L[+mSel]+' 2026'}${pSel?' · PLTU '+pSel:' · semua PLTU'}`;
+  $('#jn-sub').textContent=`Volume realisasi menurut jenis biomassa · ${mSel==='all'?'Januari s/d '+MONTHS_L[M.curM]+' 2026':mSel==='q1'?'Januari–Maret 2026':MONTHS_L[+mSel]+' 2026'}${pSel?' · PLTU '+pSel:' · semua PLTU'}`;
   $('#jn-cards').innerHTML=keys.map(j=>`<div class="jn-card" style="--jc:${jnColor(j)}"><span class="jn-dot"></span><div><div class="jn-n">${esc(short(j))}${j&&!String(j).includes('/')?` <span class="hint">${esc(j)}</span>`:''}</div><b>${f0(agg.get(j))} <small>MT</small></b><span class="hint">${pct(agg.get(j)/tot)} · ${mitra.get(j).size} mitra · ${plants.get(j).size} PLTU</span></div></div>`).join('')||'<p class="empty">Belum ada realisasi.</p>';
   $('#jn-share').innerHTML=keys.map(j=>`<i style="width:${agg.get(j)/tot*100}%;background:${jnColor(j)}" title="${esc(short(j))}: ${f0(agg.get(j))} MT (${pct(agg.get(j)/tot)})"></i>`).join('');
   // bulanan bertumpuk
-  const ms=[]; for(let i=3;i<=M.curM;i++) if(mSel==='all'||i===+mSel) ms.push(i);
+  const ms=[]; for(let i=0;i<=M.curM;i++) if(mSel==='all'||(mSel==='q1'&&i<3)||i===+mSel) ms.push(i);
   const mx=Math.max(1,...ms.map(i=>[...(byM.get(i)||new Map()).values()].reduce((a,b)=>a+b,0)));
-  $('#jn-bars').innerHTML=mSel==='all'?ms.map(i=>{ const mm=byM.get(i)||new Map(); const t=[...mm.values()].reduce((a,b)=>a+b,0);
+  $('#jn-bars').innerHTML=(mSel==='all'||mSel==='q1')?ms.map(i=>{ const mm=byM.get(i)||new Map(); const t=[...mm.values()].reduce((a,b)=>a+b,0);
       return `<div class="jb${i===M.curM?' cur':''}" title="${MONTHS_L[i]}: ${f0(t)} MT${keys.filter(j=>mm.get(j)).map(j=>`\n${short(j)}: ${f0(mm.get(j))} MT (${pct(mm.get(j)/(t||1))})`).join('')}"><span class="v">${t?f0(t):''}</span><div class="stk" style="height:${t/mx*100}%">${keys.slice().reverse().map(j=>mm.get(j)?`<i style="flex:${mm.get(j)};background:${jnColor(j)}"></i>`:'').join('')}</div><span class="l">${MONTHS[i]}</span></div>`; }).join(''):'';
-  $('#jn-bars').hidden=mSel!=='all';
+  $('#jn-bars').hidden=!(mSel==='all'||mSel==='q1');
   // tabel per PLTU
   const pl=M.plants.map(p=>p.name).filter(n=>byP.has(n));
   $('#tbl-jn').innerHTML=`<thead><tr><th>PLTU</th>${keys.map(j=>`<th class="r"><span class="jn-sw" style="background:${jnColor(j)}"></span>${esc(j||'?')}</th>`).join('')}<th class="r">Total</th><th>Komposisi</th></tr></thead><tbody>${pl.map(n=>{ const pp=byP.get(n); const t=[...pp.values()].reduce((a,b)=>a+b,0);
       return `<tr><td><strong>${esc(n)}</strong></td>${keys.map(j=>`<td class="r num">${pp.get(j)?f0(pp.get(j))+`<br><span class="hint">${pct(pp.get(j)/t)}</span>`:'<span class="hint">–</span>'}</td>`).join('')}<td class="r num"><b>${f0(t)}</b></td><td><div class="jn-share sm">${keys.map(j=>pp.get(j)?`<i style="width:${pp.get(j)/t*100}%;background:${jnColor(j)}"></i>`:'').join('')}</div></td></tr>`; }).join('')}</tbody>
     <tfoot><tr><td>Total</td>${keys.map(j=>`<td class="r num">${f0(agg.get(j))}<br><span class="hint">${pct(agg.get(j)/tot)}</span></td>`).join('')}<td class="r num">${f0(tot===1&&!agg.size?0:tot)}</td><td></td></tr></tfoot>`;
   const noJ=(S.partnersRaw||[]).filter(p=>!p.jenis).map(p=>p.name+' ('+p.plant+')');
-  $('#jn-note').innerHTML=`Jenis diambil dari kolom mitra di Excel (CS / WC / SD) atau dari laporan online mitra. ${agg.has('SD/WC')?'"Campuran SD/WC" = mitra yang di Excel tercatat memasok keduanya tanpa rincian. ':''}Januari–Maret tidak dirinci per mitra di Excel, jadi tidak masuk hitungan ini.${noJ.length?` Mitra tanpa jenis: ${esc(noJ.join(', '))} — atur di <b>Mitra & Akses → Data induk</b>.`:''}`;
+  $('#jn-note').innerHTML=`Jenis diambil dari kolom mitra di Excel (CS / WC / SD) atau dari laporan online mitra. ${agg.has('SD/WC')?'"Campuran SD/WC" = mitra yang di Excel tercatat memasok keduanya tanpa rincian. ':''}Januari–Maret dari file Nominasi Rakor (total bulanan per mitra & jenis), April dan seterusnya dari data harian.${noJ.length?` Mitra tanpa jenis: ${esc(noJ.join(', '))} — atur di <b>Mitra & Akses → Data induk</b>.`:''}`;
 }
 
 /* ---------- input tabel bulanan ---------- */
@@ -1705,7 +1706,9 @@ async function fetchAll(table,select,orders){
   return out;
 }
 const must=async p=>{ const {data,error}=await p; if(error) throw error; return data; };
-async function loadKi(){ const r=await S.sb.from('kontrak_info').select('*'); S.ki=new Map((r.error?[]:r.data||[]).map(x=>[x.partner_id+'|'+x.kontrak,x])); }
+async function loadKi(){ const [r,b]=await Promise.all([S.sb.from('kontrak_info').select('*'),S.sb.from('realisasi_bulanan').select('*')]); S.ki=new Map((r.error?[]:r.data||[]).map(x=>[x.partner_id+'|'+x.kontrak,x]));
+  S.rb=b.error?[]:(b.data||[]); S.rbBy=new Map(); for(const x of S.rb){ const a=S.rbBy.get(x.partner_id)||new Array(12).fill(0); a[x.bulan-1]+=+x.volume||0; S.rbBy.set(x.partner_id,a); } }
+const rbOf=pid=>S.rbBy?.get(pid)||null;
 async function loadManager(){
   const [plants,partners,rows,cat,tl,profiles,akses,req,ann,pics,kb]=await Promise.all([
     must(S.sb.from('plants').select('*').order('urut')), fetchAll('partners','*',['id']), fetchAll('realisasi','*',['tanggal','partner_id','kontrak']),

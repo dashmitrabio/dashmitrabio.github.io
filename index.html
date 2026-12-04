@@ -560,6 +560,13 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
   .pr-kpi{grid-template-columns:1fr 1fr}
   .pr-2{grid-template-columns:1fr}
 }
+
+.jn-list{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.jn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;background:var(--surface)}
+.jn input{width:auto;margin:0}
+.jn:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.jn-lain{flex:1 1 100%;margin-top:2px}
+.jn-lain[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -618,6 +625,7 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
             <div class="field full" data-mitra><label for="s-co">Nama perusahaan</label><input id="s-co" maxlength="120" autocomplete="organization" placeholder="nama lengkap atau singkatan, contoh: PT Mitra Jaya Cemerlang"></div>
             <div class="field full" data-mitra><span class="flabel">PLTU yang Anda pasok <span class="hint">(boleh lebih dari satu)</span></span><div class="pick-list" id="s-plants" role="group" aria-label="PLTU yang Anda pasok"><span class="hint">Memuat daftar PLTU…</span></div></div>
             <div class="field full" data-mitra><span class="flabel">Nomor kontrak per PLTU</span><div class="kp-list" id="s-kp"></div><span class="hint">Isi seperti tertulis di kontrak, misalnya <span class="mono">0680.PJ</span>. Punya lebih dari satu kontrak di PLTU yang sama? Klik <strong>+ Tambah kontrak</strong>.</span></div>
+            <div class="field full" data-mitra><span class="flabel">Jenis biomassa yang dipasok</span><div class="jn-list" id="s-jenis" role="group" aria-label="Jenis biomassa"></div><span class="hint">Boleh pilih lebih dari satu. Jenis lain di luar daftar: centang <b>Lainnya</b> lalu tulis namanya.</span></div>
             <div class="field"><label for="s-pic">Nama PIC</label><input id="s-pic" maxlength="60" autocomplete="name"></div>
             <div class="field"><label for="s-hp">No. HP / WhatsApp</label><input id="s-hp" maxlength="20" inputmode="tel" autocomplete="tel"></div>
             <div class="field full"><label for="s-user">Nama pengguna untuk masuk</label><input id="s-user" maxlength="40" autocomplete="username"><span class="hint" id="s-user-hint">Otomatis dari nama perusahaan. Boleh diubah.</span></div>
@@ -647,6 +655,7 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
             <div class="field full" id="r-new-wrap" hidden><label for="r-new">Nama perusahaan</label><input id="r-new" maxlength="60" placeholder="contoh: PT ABC"><div id="r-mirip" class="notice" hidden aria-live="polite"></div></div>
             <div class="field full" id="r-plants-wrap"><span class="flabel">PLTU yang Anda pasok</span><div class="pick-list" id="r-plants" role="group" aria-label="PLTU yang Anda pasok"></div><span class="hint">Yang sudah tercentang adalah PLTU tempat perusahaan Anda tercatat. Centang PLTU lain bila Anda juga memasok ke sana.</span></div>
             <div class="field full" id="r-kontrak-wrap"><span class="flabel">Nomor kontrak per PLTU</span><div class="kp-list" id="r-kp"></div><span class="hint">Isi seperti tertulis di kontrak, misalnya <span class="mono">0680.PJ</span>. Punya lebih dari satu kontrak di PLTU yang sama? Klik <strong>+ Tambah kontrak</strong>.</span></div>
+            <div class="field full" id="r-jenis-wrap"><span class="flabel">Jenis biomassa yang dipasok</span><div class="jn-list" id="r-jenis" role="group" aria-label="Jenis biomassa"></div><span class="hint">Boleh pilih lebih dari satu. Jenis lain: centang <b>Lainnya</b> lalu tulis namanya.</span></div>
             <div class="field"><label for="r-pic">Nama PIC pelapor</label><input id="r-pic" maxlength="60" autocomplete="name"></div>
             <div class="field"><label for="r-hp">No. HP / WhatsApp</label><input id="r-hp" maxlength="20" inputmode="tel" autocomplete="tel"></div>
           </div>
@@ -977,6 +986,6 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=202611301416"></script>
-<script src="app.js?v=202612031830"></script>
+<script src="app.js?v=202612041500"></script>
 </body>
 </html>

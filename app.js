@@ -275,8 +275,8 @@ function spark(vals){
 
 /* ---------- map (manager) ---------- */
 const COORDS={'Pulang Pisau':[-2.80,114.22],'Teluk Balikpapan':[-1.17,116.78],'Ketapang':[-1.79,110.03],'Sintang':[0.04,111.53],
-  'Sanggau':[0.09,110.63],'Bengkayang':[0.70,108.89],'Asam Asam':[-3.92,115.10],'Berau':[2.20,117.45],'Malinau':[3.60,116.60]};
-const LBL={'Sanggau':[-1,'end'],'Malinau':[-1,'end']};
+  'Sanggau':[0.09,110.63],'Bengkayang':[0.70,108.89],'Asam Asam 1-4':[-3.92,115.10],'Asam Asam 5-6':[-3.95,115.16],'Berau':[2.20,117.45],'Malinau':[3.60,116.60]};
+const LBL={'Sanggau':[-1,'end'],'Malinau':[-1,'end'],'Asam Asam 1-4':[-1,'end']};
 const coordOf=n=>(S.coords&&S.coords[n])||COORDS[n];
 function renderMap(){
   const el=$('#map'); if(!S.geo||!S.M) return;
@@ -712,7 +712,7 @@ function openProfil(name){
   const plantOf=id=>S.pById.get(id)?.plant||'';
   $('#pr-body').innerHTML=`
     <div class="pr-head"><div><h2>${esc(c.name)}</h2>${c.full?`<p class="pr-full">${esc(c.full)}</p>`:''}
-      <p class="hint">${[...c.jenis].map(j=>`<span class="chip">${esc(j)}</span>`).join(' ')} ${c.alias.size?'Nama lain: '+esc([...c.alias].join(', ')):''}</p></div>
+      <p class="hint">${[...new Set([...c.jenis].flatMap(j=>String(j).split('/')))].map(j=>`<span class="chip">${esc(JENIS_L[j.trim()]||j)}</span>`).join(' ')} ${c.alias.size?'Nama lain: '+esc([...c.alias].join(', ')):''}</p></div>
       <span class="pill ${PSTAT_C[best]}">${PSTAT_L[best]}</span></div>
     <div class="pr-kpi"><div><b>${f0(ytd)}</b><span>MT 2026 (Apr–kini)</span></div><div><b>${f0(s30)}</b><span>MT 30 hari terakhir</span></div><div><b>${last?dLabel(last):'–'}</b><span>pengiriman terakhir</span></div><div><b>${c.ps.length}</b><span>PLTU dipasok</span></div></div>
     <h3>Per PLTU</h3>
@@ -1104,7 +1104,7 @@ function renderAkses(){
       const cands=reqCands(r,uid);
       const have=[...new Set(S.akses.filter(a=>a.user_id===uid).map(a=>S.pById.get(a.partner_id)?.plant).filter(Boolean))];
       return `<tr class="acc-row" data-uid="${esc(uid)}">${acct}
-        <td><strong>${esc(r.partner_name||'-')}</strong>${r.baru?' <span class="chip">baru</span>':''}${pr.role==='mitra'?' <span class="chip">PLTU tambahan</span>':''}${r.kontrak?`<br><span class="hint">Kontrak: <span class="mono">${esc(r.kontrak)}</span></span>`:''}<br><span class="hint">Minta ${cands.filter(c=>c.asked).length} PLTU: ${esc(cands.filter(c=>c.asked).map(c=>c.plant).join(', ')||'-')}${have.length?' · sudah memasok '+esc(have.join(', ')):''}</span>${r.status==='ditolak'?`<br><span class="pill kritis">Ditolak</span>`:''}</td>
+        <td><strong>${esc(r.partner_name||'-')}</strong>${r.baru?' <span class="chip">baru</span>':''}${pr.role==='mitra'?' <span class="chip">PLTU tambahan</span>':''}${r.kontrak?`<br><span class="hint">Kontrak: <span class="mono">${esc(r.kontrak)}</span></span>`:''}${r.jenis?.length?`<br><span class="hint">Jenis: ${esc(r.jenis.map(j=>JENIS_L[j]||j).join(', '))}</span>`:''}<br><span class="hint">Minta ${cands.filter(c=>c.asked).length} PLTU: ${esc(cands.filter(c=>c.asked).map(c=>c.plant).join(', ')||'-')}${have.length?' · sudah memasok '+esc(have.join(', ')):''}</span>${r.status==='ditolak'?`<br><span class="pill kritis">Ditolak</span>`:''}</td>
         <td><div class="appr">${cands.map((c,i)=>{ const P=M.pm.get(c.plant); const ns=P?P.plist.map(x=>x.name):[];
             return `<div class="appr-row" data-i="${i}"><label><input type="checkbox" data-k="on" ${c.asked?'checked':''} style="width:auto"> <strong>${esc(c.plant)}</strong></label><select data-k="pa" aria-label="Nama mitra di PLTU ${esc(c.plant)}">${ns.map(n=>`<option ${n===c.match?'selected':''}>${esc(n)}</option>`).join('')}<option value="__new" ${c.match?'':'selected'}>+ Baru: ${esc(r.partner_name||'')}</option></select>${c.via?`<span class="via ${c.via}" title="${esc(c.hit?'Nomor kontrak '+c.hit:VIA[c.via])}">${esc(VIA[c.via])}</span>`:'<span class="via none">tidak ditemukan</span>'}${r.kontrak_pltu?.[c.plant]?`<span class="appr-k">Kontrak diisi mitra: <span class="mono">${esc(r.kontrak_pltu[c.plant].join(', '))}</span></span>`:''}</div>`;}).join('')}</div>
           <span class="hint">Centang PLTU yang disetujui; nama di kanan adalah kolom mitra di Excel PLTU tersebut.</span></td>
@@ -1129,6 +1129,7 @@ function renderAkses(){
     tr.querySelector('[data-ok]').onclick=()=>{ const pick=[...tr.querySelectorAll('.appr-row')].filter(d=>d.querySelector('[data-k=on]').checked).map(d=>{ const c=cands[+d.dataset.i], v=d.querySelector('[data-k=pa]').value; return {plant:c.plant,name:v==='__new'?String(r.partner_name||'').trim():v}; }).filter(x=>x.name);
       if(!pick.length){ toast('Centang minimal satu PLTU'); return; }
       run(async()=>{ const ps=[]; for(const x of pick) ps.push(await ensurePartner(x.plant,x.name));
+      if(r.jenis?.length){ const jj=r.jenis.join('/'); for(const p of ps){ if(!p.jenis){ const {error:ej}=await S.sb.from('partners').update({jenis:jj}).eq('id',p.id); if(ej) console.warn(ej); } } }
       let {error}=await S.sb.from('akses').upsert(ps.map(x=>({user_id:uid,partner_id:x.id}))); if(error) throw error;
       ({error}=await S.sb.from('profiles').update({role:'mitra',nama:r.pic||pr0(uid).nama,hp:r.hp||pr0(uid).hp}).eq('id',uid)); if(error) throw error;
       ({error}=await S.sb.from('permintaan').update({status:'disetujui'}).eq('user_id',uid)); if(error) throw error;
@@ -1550,21 +1551,24 @@ function renderDaftar(){
     el.innerHTML='Apakah perusahaan Anda sudah terdaftar dengan singkatan berikut? '+hits.slice(0,4).map(n=>`<button type="button" class="btn sm" data-co="${esc(n)}">Ya, ${esc(coLabel(n))}</button>`).join(' ')+'<br><span class="hint">Pilih bila benar, agar laporan Anda tidak tercatat sebagai mitra baru (dobel).</span>';
     el.hidden=false; el.querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{ pa.value=b.dataset.co; pa.dispatchEvent(new Event('change')); el.hidden=true; }); };
   $('#r-new').oninput=mirip; pa.addEventListener('change',mirip);
-  const tog=()=>{ $('#r-partner-wrap').hidden=stf.checked; $('#r-plants-wrap').hidden=stf.checked; $('#r-kontrak-wrap').hidden=stf.checked; $('#r-new-wrap').hidden=stf.checked||pa.value!=='__new'; }; stf.onchange=tog;
+  const tog=()=>{ $('#r-partner-wrap').hidden=stf.checked; $('#r-plants-wrap').hidden=stf.checked; $('#r-kontrak-wrap').hidden=stf.checked; $('#r-jenis-wrap').hidden=stf.checked; $('#r-new-wrap').hidden=stf.checked||pa.value!=='__new'; }; stf.onchange=tog;
   draw();
   if(r&&r.staf){ stf.checked=true; }
   else if(r){ const v=bestMatch(coList(),r.partner_name||''); if(v) pa.value=v; else { pa.value='__new'; $('#r-new').value=r.partner_name||''; } draw(new Set((r.plants&&r.plants.length?r.plants:[r.plant]).filter(Boolean))); }
   tog();
   if(r){ $('#r-pic').value=r.pic||''; $('#r-hp').value=r.hp||''; }
+  jnRender($('#r-jenis'),r?.jenis||(()=>{ const p=S.pByKey?.get?.((r?.plant||'')+'|'+(r?.partner_name||'')); return p?.jenis?String(p.jenis).split('/'):[]; })());
   kpRender($('#r-kp'),picked(box),r?.kontrak_pltu||null); box.onchange=()=>kpRender($('#r-kp'),picked(box));
   pa.addEventListener('change',()=>kpRender($('#r-kp'),picked(box)));
   form.onsubmit=async ev=>{ ev.preventDefault(); const e=$('#r-err'); e.hidden=true;
     const staf=stf.checked; const baru=!staf&&pa.value==='__new'; const partner=staf?null:coName().replace(/\|/g,'/').replace(/\s+/g,' '); const plants=staf?[]:picked(box); const pic=$('#r-pic').value.trim(), hp=$('#r-hp').value.trim();
     const miss=staf?null:kpMissing($('#r-kp'),plants); const pk=staf?{kontrak:null,kontrak_pltu:null}:kpPack($('#r-kp'),plants);
+    const jenis=staf?null:jnPack($('#r-jenis'));
+    if(!staf&&(jnLainKosong($('#r-jenis'))||!jenis.length)){ e.textContent=jnLainKosong($('#r-jenis'))?'Tulis jenis biomassa lainnya, atau hapus centang "Lainnya".':'Pilih minimal satu jenis biomassa yang Anda pasok.'; e.hidden=false; return; }
     if((!staf&&(!partner||!plants.length))||!pic||!hp){ e.textContent=staf?'Isi nama dan nomor HP Anda.':!partner?'Pilih nama perusahaan Anda.':!plants.length?'Centang minimal satu PLTU yang Anda pasok.':'Lengkapi nama PIC dan nomor HP.'; e.hidden=false; return; }
     if(miss){ e.textContent=kpFail($('#r-kp'),miss); e.hidden=false; return; }
     const bad=staf?null:kpBad($('#r-kp')); if(bad){ e.textContent=`"${bad.value.trim()}" bukan nomor kontrak yang dikenali (contoh: 0680.PJ).`; e.hidden=false; bad.focus(); return; }
-    const {error}=await S.sb.from('permintaan').upsert({user_id:S.uid,plant:staf?null:plants[0],plants,partner_name:partner,...pk,baru,staf,pic,hp,status:'menunggu',alasan:null},{onConflict:'user_id'});
+    const {error}=await S.sb.from('permintaan').upsert({user_id:S.uid,plant:staf?null:plants[0],plants,partner_name:partner,...pk,jenis,baru,staf,pic,hp,status:'menunggu',alasan:null},{onConflict:'user_id'});
     if(error){ e.textContent=errMsg(error); e.hidden=false; return; }
     toast('Permintaan terkirim'); await reload(); };
 }
@@ -1727,10 +1731,23 @@ function initLogin(){
       return fail(free===true?`Nama pengguna <strong>${esc(nama)}</strong> belum terdaftar. Periksa ejaannya, atau <a href="#">daftar akun baru</a>.`:'Password salah. Coba lagi, atau minta manager PLN EPI Kalimantan mereset password Anda.'); }
     fail(/rate|many/i.test(error.message)?'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.':esc(error.message)); };
 
-  /* ---- daftar ---- */
+  /* ---- jenis biomassa (pendaftaran) ---- */
+const JENIS_OPS=[['WC','Woodchip'],['CS','Cangkang Sawit'],['SD','Sawdust'],['PTK','Pellet Tandan Kosong']];
+const JENIS_L=Object.fromEntries(JENIS_OPS);
+const jenisLabel=j=>String(j||'').split('/').map(x=>JENIS_L[x.trim()]||x.trim()).filter(Boolean).join(', ');
+function jnRender(box,sel){ const set=new Set(sel||[]); const lain=[...set].filter(x=>!JENIS_L[x]);
+  box.innerHTML=JENIS_OPS.map(([c,l])=>`<label class="jn"><input type="checkbox" value="${c}" ${set.has(c)?'checked':''}> ${l}</label>`).join('')+
+    `<label class="jn"><input type="checkbox" value="__lain" ${lain.length?'checked':''}> Lainnya</label><input class="jn-lain" maxlength="60" placeholder="Tulis jenis lain, pisahkan dengan koma (mis. Sekam padi)" value="${esc(lain.join(', '))}" ${lain.length?'':'hidden'} aria-label="Jenis biomassa lainnya">`;
+  const cb=box.querySelector('input[value="__lain"]'), inp=box.querySelector('.jn-lain'); cb.onchange=()=>{ inp.hidden=!cb.checked; if(cb.checked) inp.focus(); }; }
+function jnPack(box){ const out=[...box.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value).filter(v=>v!=='__lain');
+  const cb=box.querySelector('input[value="__lain"]'); if(cb?.checked) box.querySelector('.jn-lain').value.split(/[,;/]/).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x.length>=2).forEach(x=>{ const hit=JENIS_OPS.find(([c,l])=>l.toLowerCase()===x.toLowerCase()||c.toLowerCase()===x.toLowerCase()); out.push(hit?hit[0]:x.slice(0,40)); });
+  return [...new Set(out)]; }
+function jnLainKosong(box){ const cb=box.querySelector('input[value="__lain"]'); return cb?.checked&&!box.querySelector('.jn-lain').value.trim(); }
+/* ---- daftar ---- */
   const se=$('#signup-err'); let userEdited=false;
   $('#s-user').oninput=()=>{ userEdited=true; };
   $('#s-co').oninput=()=>{ if(!userEdited){ const v=$('#s-co').value.replace(/\s+/g,' ').trim(); $('#s-user').value=v.length>40?v.slice(0,40).trim():v; } };
+  jnRender($('#s-jenis'),[]);
   const tog=()=>{ document.querySelectorAll('#signup-form [data-mitra]').forEach(x=>x.hidden=$('#s-staf').checked); }; $('#s-staf').onchange=tog; tog();
   $('#signup-form').onsubmit=async ev=>{ ev.preventDefault(); se.hidden=true; const btn=$('#s-go'); if(btn.disabled) return;
     const fail=(m,f)=>{ se.textContent=m; se.hidden=false; busy(btn,false,'Daftar & kirim permintaan akses'); if(f) $(f).focus(); };
@@ -1741,6 +1758,9 @@ function initLogin(){
     const miss=staf?null:kpMissing($('#s-kp'),plants); if(miss) return fail(kpFail($('#s-kp'),miss));
     const bad=staf?null:kpBad($('#s-kp')); if(bad){ bad.focus(); return fail(`"${bad.value.trim()}" bukan nomor kontrak yang dikenali (contoh: 0680.PJ).`); }
     const pk=staf?{kontrak:null,kontrak_pltu:null}:kpPack($('#s-kp'),plants);
+    const jenis=staf?null:jnPack($('#s-jenis'));
+    if(!staf&&jnLainKosong($('#s-jenis'))) return fail('Tulis jenis biomassa lainnya, atau hapus centang "Lainnya".','#s-jenis .jn-lain');
+    if(!staf&&!jenis.length) return fail('Pilih minimal satu jenis biomassa yang Anda pasok.');
     if(pic.length<2) return fail('Isi nama PIC.','#s-pic');
     if(!/\d{6,}/.test(hp.replace(/\D/g,''))) return fail('Isi nomor HP yang bisa dihubungi.','#s-hp');
     if(user.length<3) return fail('Nama pengguna minimal 3 karakter.','#s-user');
@@ -1756,7 +1776,7 @@ function initLogin(){
     if(error) return fail(/registered|exists|duplicate/i.test(error.message)?'Nama pengguna sudah dipakai. Ganti nama pengguna lalu coba lagi.':/rate|many/i.test(error.message)?'Terlalu banyak pendaftaran dari jaringan ini. Tunggu beberapa menit lalu coba lagi.':'Pendaftaran gagal: '+error.message);
     if(!data.session) return fail('Akun dibuat tetapi belum aktif. Hubungi manager PLN EPI Kalimantan.');
     busy(btn,true,'Mengirim permintaan…');
-    const {error:e2}=await S.sb.from('permintaan').upsert({user_id:data.session.user.id,plant:staf?null:plants[0],plants,partner_name:staf?null:co,...pk,baru:false,staf,pic,hp,status:'menunggu',alasan:null},{onConflict:'user_id'});
+    const {error:e2}=await S.sb.from('permintaan').upsert({user_id:data.session.user.id,plant:staf?null:plants[0],plants,partner_name:staf?null:co,...pk,jenis,baru:false,staf,pic,hp,status:'menunggu',alasan:null},{onConflict:'user_id'});
     if(e2) console.error(e2);   // akun sudah ada; halaman berikut tetap menampilkan formulir permintaan
     location.hash=''; location.reload(); };
 }

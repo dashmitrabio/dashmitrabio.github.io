@@ -632,12 +632,14 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .rk-kpis .seg{display:flex;height:8px;border-radius:5px;overflow:hidden;background:var(--surface-2);margin-top:4px}
 .rk-kpis .seg i{display:block;height:100%}
 .rk-kpis .stt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.rk-nav{position:sticky;top:var(--nav-h,0px);z-index:15;display:flex;gap:6px;overflow-x:auto;padding:6px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-radius:12px;scrollbar-width:none}
+.rk-nav{position:sticky;top:calc(var(--nav-h,0px) + 6px);z-index:15;display:flex;gap:6px;overflow-x:auto;padding:6px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-radius:12px;scrollbar-width:none}
 .rk-nav::-webkit-scrollbar{display:none}
 .rk-nav a{white-space:nowrap;text-decoration:none;color:var(--ink-2);font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
 .rk-nav a:hover,.rk-nav a.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .rk-grid{display:grid;gap:18px;min-width:0}
-@media (min-width:1100px){ .rk-a{grid-template-columns:minmax(0,2.1fr) minmax(300px,1fr)} .rk-b{grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr)} }
+@media (min-width:1100px){ .rk-b{grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr)} }
+@media (min-width:1440px){ .rk-a{grid-template-columns:minmax(0,2.3fr) minmax(320px,1fr)} }
+@media (max-width:1439px){ #rk-alert .alerts{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;max-height:none} }
 #rk-alert .alerts{max-height:560px;overflow:auto}
 .panel.rk{scroll-margin-top:120px}
 @media (max-width:900px){ .rk-kpis.kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
@@ -1083,6 +1085,6 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=202611301416"></script>
-<script src="app-test.js?v=1"></script>
+<script src="app-test.js?v=2"></script>
 </body>
 </html>

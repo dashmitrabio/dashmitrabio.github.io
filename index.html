@@ -594,6 +594,64 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .jn-t tfoot td{font-weight:700;border-top:2px solid var(--line)}
 .ind-pl{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:2px 0}
 .ind-pl select{width:auto;padding:2px 6px;font-size:12px;height:auto}
+
+/* ===== Ringkasan modern ===== */
+#v-ringkasan{display:grid;gap:18px}
+#v-ringkasan[hidden]{display:none}
+#v-ringkasan>.panel,#v-ringkasan .rk-grid>.panel{margin:0}
+.panel{border-radius:14px;box-shadow:0 1px 2px rgba(16,40,32,.04),0 10px 28px -18px rgba(16,40,32,.22);border-color:color-mix(in srgb,var(--line) 75%,transparent)}
+.panel-head h2{display:flex;align-items:center;gap:8px}
+.panel.rk .panel-head h2::before{content:"";width:6px;height:18px;border-radius:3px;background:linear-gradient(180deg,var(--accent),color-mix(in srgb,var(--accent) 45%,#7ad3b8))}
+.rk-hero{position:relative;overflow:hidden;border-radius:18px;padding:22px 26px;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#1d8b73 0%,#0e6b5a 45%,#0a4a3f 100%);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;box-shadow:0 18px 40px -22px rgba(10,74,63,.7)}
+.rk-hero::after{content:"";position:absolute;right:-80px;top:-90px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 65%);pointer-events:none}
+.rk-hero .hi{font-size:13px;opacity:.85;margin:0 0 6px}
+.rk-hero .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.1em;opacity:.75;font-weight:600}
+.rk-hero .big{font-family:var(--f-display);font-stretch:85%;font-weight:800;font-size:clamp(38px,5vw,56px);line-height:1;margin:4px 0 6px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rk-hero .big small{font-size:18px;font-weight:600;opacity:.8;margin-left:6px}
+.rk-hero .sub{font-size:14px;opacity:.92}
+.rk-hero .bar{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.18);margin:14px 0 6px;max-width:640px}
+.rk-hero .bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:linear-gradient(90deg,#9ff0d4,#ffffff)}
+.rk-hero .bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:#ffd36b;border-radius:2px}
+.rk-hero .bar-l{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;opacity:.85}
+.rk-hero .bar-l span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:#fff;vertical-align:baseline}
+.rk-hero .bar-l span.e::before{background:#ffd36b;width:3px;height:10px}
+.rk-ring{position:relative;width:150px;height:150px}
+.rk-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rk-ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.rk-ring .c b{font-family:var(--f-display);font-size:34px;font-weight:800;line-height:1}
+.rk-ring .c span{font-size:11px;opacity:.85;display:block}
+.rk-kpis.kpis{background:none;border:none;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;border-radius:0}
+.rk-kpis .kpi{border-radius:14px;padding:16px 18px;border:1px solid color-mix(in srgb,var(--line) 75%,transparent);box-shadow:0 1px 2px rgba(16,40,32,.04),0 10px 28px -18px rgba(16,40,32,.22);gap:6px;position:relative;overflow:hidden}
+.rk-kpis .kpi .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.rk-kpis .kpi .ic svg{width:18px;height:18px}
+.rk-kpis .kpi .top{display:flex;justify-content:space-between;align-items:center}
+.rk-kpis .kpi .delta{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.rk-kpis .kpi .delta.up{background:var(--good-bg);color:var(--good-ink)} .rk-kpis .kpi .delta.dn{background:var(--crit-bg);color:var(--crit-ink)} .rk-kpis .kpi .delta.mid{background:var(--warn-bg);color:var(--warn-ink)}
+.rk-kpis .kpi .v{font-size:30px}
+.rk-kpis .spk{width:100%;height:40px;display:block;margin-top:2px}
+.rk-kpis .seg{display:flex;height:8px;border-radius:5px;overflow:hidden;background:var(--surface-2);margin-top:4px}
+.rk-kpis .seg i{display:block;height:100%}
+.rk-kpis .stt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.rk-nav{position:sticky;top:calc(var(--nav-h,0px) + 6px);z-index:15;display:flex;gap:6px;overflow-x:auto;padding:6px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-radius:12px;scrollbar-width:none}
+.rk-nav::-webkit-scrollbar{display:none}
+.rk-nav a{white-space:nowrap;text-decoration:none;color:var(--ink-2);font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.rk-nav a:hover,.rk-nav a.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.rk-grid{display:grid;gap:18px;min-width:0}
+@media (min-width:1100px){ .rk-b{grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr)} }
+@media (min-width:1440px){ .rk-a{grid-template-columns:minmax(0,2.3fr) minmax(320px,1fr)} }
+@media (max-width:1439px){ #rk-alert .alerts{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;max-height:none} }
+#rk-alert .alerts{max-height:560px;overflow:auto}
+.panel.rk{scroll-margin-top:120px}
+@media (max-width:900px){ .rk-kpis.kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:640px){
+  .rk-hero{grid-template-columns:1fr;padding:18px}
+  .rk-ring{width:110px;height:110px;position:absolute;right:14px;top:14px}
+  .rk-ring .c b{font-size:24px}
+  .rk-hero .big{padding-right:110px}
+  .rk-kpis .kpi{padding:12px 14px} .rk-kpis .kpi .v{font-size:22px}
+  .rk-kpis .kpi .ic{display:none}
+  .rk-nav{top:0}
+}
 </style>
 </head>
 <body>
@@ -770,18 +828,37 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 
   <!-- ===== MANAGER: ringkasan ===== -->
   <section class="view" id="v-ringkasan" hidden>
-    <div class="kpis" id="kpis"></div>
-    <div class="panel">
+    <div class="rk-hero" id="rk-hero"></div>
+    <div class="kpis rk-kpis" id="kpis"></div>
+    <nav class="rk-nav" aria-label="Bagian ringkasan">
+      <a href="#" data-go="rk-bulan">Bulan ini</a><a href="#" data-go="rk-tren">Tren &amp; peta</a><a href="#" data-go="jn-panel">Jenis biomassa</a><a href="#" data-go="ak-panel">Aktivitas</a><a href="#" data-go="ns-panel">Belum input</a><a href="#" data-go="rk-status">Status PLTU</a>
+    </nav>
+    <div class="rk-grid rk-a">
+      <div class="panel rk" id="rk-bulan">
       <div class="panel-head ym-head"><div><h2 id="month-title">Rekap bulan berjalan</h2><p id="month-sub"></p></div><select id="month-pick" aria-label="Pilih bulan rekap"></select></div>
       <div class="tbl-wrap"><table id="tbl-month"></table></div>
       <div class="legend"><span><i class="sw"></i>Realisasi</span><span><i class="sw do"></i>Sisa DO</span><span><i class="sw ov"></i>Melebihi DO</span><span><i class="sw exp"></i>Target prorata s/d hari ini</span></div>
     </div>
-    <div class="panel">
-      <div class="panel-head ym-head"><div><h2 id="ym-title">Rekap bulanan &amp; akumulasi</h2><p id="ym-sub"></p></div><select id="ym-plant" aria-label="Pilih PLTU untuk rekap bulanan"></select></div>
-      <div class="tbl-wrap"><table id="tbl-ym"></table></div>
-      <p class="hint" style="margin:10px 0 0">Januari–Maret dari sheet Rekap Excel; April dan seterusnya dari data harian (Excel + laporan online mitra). % akumulasi dihitung terhadap Target Waiver tahunan. *DO bulan berjalan pada baris total dihitung prorata sampai hari ini. Warna bilah % DO: <span style="color:var(--good-ink);font-weight:600">hijau</span> = mencapai/di atas DO, <span style="color:var(--crit-ink);font-weight:600">merah</span> = di bawah DO, <span style="color:var(--warn-ink);font-weight:600">kuning</span> = bulan berjalan.</p>
+      <div class="panel rk" id="rk-alert">
+        <div class="panel-head"><h2>Perlu perhatian</h2><p id="alert-count"></p></div>
+        <div class="alerts" id="top-alerts"></div>
+      </div>
     </div>
-    <div class="panel" id="jn-panel">
+    <div class="rk-grid rk-b">
+      <div class="panel rk" id="rk-tren">
+      <div class="panel-head"><h2>Realisasi bulanan vs DO</h2><p>Semua PLTU · MT</p></div>
+      <div class="chart" id="ch-month-all"></div>
+      <div class="legend"><span><i class="sw"></i>Realisasi</span><span><i class="sw line"></i>Target DO bulan itu</span></div>
+    </div>
+      <div class="panel rk" id="rk-peta">
+        <div class="panel-head"><h2>Peta PLTU Kalimantan</h2><p>Klik titik untuk detail PLTU</p></div>
+        <div class="map" id="map"><p class="empty" style="padding:24px">Memuat peta…</p></div>
+        <div class="map-legend"><span class="pill aman">Aman / Waiver tercapai</span><span class="pill waspada">Waspada</span><span class="pill kritis">Kritis</span><span>Ukuran lingkaran = akumulasi 2026 · angka = % target Waiver</span></div>
+        <p class="hint" style="margin:8px 0 0">Titik di peta adalah perkiraan lokasi PLTU. <button type="button" class="btn ghost sm" id="coord-edit">Koreksi koordinat</button></p>
+        <div id="coord-form" hidden style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="panel rk" id="jn-panel">
       <div class="panel-head ym-head"><div><h2>Sebaran jenis biomassa</h2><p id="jn-sub"></p></div>
         <div class="row"><select id="jn-plant" aria-label="Filter PLTU"></select><select id="jn-month" aria-label="Periode"></select></div></div>
       <div class="jn-cards" id="jn-cards"></div>
@@ -790,45 +867,31 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
       <div class="tbl-wrap"><table id="tbl-jn" class="jn-t"></table></div>
       <p class="hint" id="jn-note" style="margin:10px 0 0"></p>
     </div>
-    <div class="panel" id="ak-panel">
+    <div class="panel rk" id="ak-panel">
       <div class="panel-head ym-head"><div><h2>Aktivitas input terbaru</h2><p id="ak-sub"></p></div>
         <div class="row"><select id="ak-plant" aria-label="Filter aktivitas per PLTU"></select><select id="ak-src" aria-label="Sumber"><option value="">Online + Excel</option><option value="online">Laporan online mitra</option><option value="excel">Perubahan dari Excel</option></select><select id="ak-win" aria-label="Rentang waktu"><option value="24">24 jam terakhir</option><option value="72">3 hari terakhir</option><option value="168">7 hari terakhir</option></select></div></div>
       <div class="ns-sum" id="ak-sum"></div>
       <div class="tbl-wrap ak-wrap"><table id="tbl-ak"></table></div>
       <p class="hint" style="margin:10px 0 0">Satu baris = satu kali simpan oleh mitra (online) atau satu perubahan yang terbawa sinkron Excel. Waktu = saat data masuk ke sistem. Laporan yang diubah ulang tampil dengan waktu terbarunya.</p>
     </div>
-    <div class="panel" id="ns-panel">
+    <div class="panel rk" id="ns-panel">
       <div class="panel-head ym-head"><div><h2 id="ns-title">Mitra belum input</h2><p id="ns-sub"></p></div>
         <div class="row"><select id="ns-plant" aria-label="Filter mitra per PLTU"></select><select id="ns-scope" aria-label="Cakupan mitra"><option value="30">Mitra aktif 30 hari terakhir</option><option value="90">Mitra aktif 90 hari terakhir</option><option value="all">Semua mitra</option></select><label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ns-ok" style="width:auto"> Tampilkan yang sudah lengkap</label></div></div>
       <div class="ns-sum" id="ns-sum"></div>
       <div class="tbl-wrap"><table id="tbl-ns"></table></div>
       <p class="hint" style="margin:10px 0 0">Input dihitung dari laporan online mitra maupun angka di Excel, termasuk laporan 0 MT dengan kendala. "Hari tanpa input" dihitung sampai H-1 (kemarin). Satu baris per perusahaan mitra; label berwarna menunjukkan input terakhir di tiap PLTU yang dipasoknya. Tombol WhatsApp membuka pesan pengingat ke PIC akun mitra (berisi daftar PLTU yang tertinggal) bila sudah terdaftar.</p>
     </div>
-    <div class="grid-2">
-      <div class="panel">
-        <div class="panel-head"><h2>Peta PLTU Kalimantan</h2><p>Klik titik untuk detail PLTU</p></div>
-        <div class="map" id="map"><p class="empty" style="padding:24px">Memuat peta…</p></div>
-        <div class="map-legend"><span class="pill aman">Aman / Waiver tercapai</span><span class="pill waspada">Waspada</span><span class="pill kritis">Kritis</span><span>Ukuran lingkaran = akumulasi 2026 · angka = % target Waiver</span></div>
-        <p class="hint" style="margin:8px 0 0">Titik di peta adalah perkiraan lokasi PLTU. <button type="button" class="btn ghost sm" id="coord-edit">Koreksi koordinat</button></p>
-        <div id="coord-form" hidden style="margin-top:10px"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-head"><h2>Perlu perhatian</h2><p id="alert-count"></p></div>
-        <div class="alerts" id="top-alerts"></div>
-      </div>
-    </div>
-    <div class="panel">
+    <div class="panel rk" id="rk-status">
       <div class="panel-head"><h2>Status per PLTU</h2><div class="row"><p>Klik baris untuk detail · proyeksi pakai laju 30 hari terakhir</p><button class="btn ghost sm" id="tgt-edit" type="button">Ubah target Waiver</button><button class="btn ghost sm" id="btn-csv" hidden>Unduh CSV</button></div></div>
       <div id="tgt-form" hidden style="margin-bottom:14px"></div>
       <div class="tbl-wrap"><table id="tbl-plants"></table></div>
     </div>
-    <div class="panel">
-      <div class="panel-head"><h2>Realisasi bulanan vs DO</h2><p>Semua PLTU · MT</p></div>
-      <div class="chart" id="ch-month-all"></div>
-      <div class="legend"><span><i class="sw"></i>Realisasi</span><span><i class="sw line"></i>Target DO bulan itu</span></div>
+    <div class="panel rk" id="rk-ym">
+      <div class="panel-head ym-head"><div><h2 id="ym-title">Rekap bulanan &amp; akumulasi</h2><p id="ym-sub"></p></div><select id="ym-plant" aria-label="Pilih PLTU untuk rekap bulanan"></select></div>
+      <div class="tbl-wrap"><table id="tbl-ym"></table></div>
+      <p class="hint" style="margin:10px 0 0">Januari–Maret dari sheet Rekap Excel; April dan seterusnya dari data harian (Excel + laporan online mitra). % akumulasi dihitung terhadap Target Waiver tahunan. *DO bulan berjalan pada baris total dihitung prorata sampai hari ini. Warna bilah % DO: <span style="color:var(--good-ink);font-weight:600">hijau</span> = mencapai/di atas DO, <span style="color:var(--crit-ink);font-weight:600">merah</span> = di bawah DO, <span style="color:var(--warn-ink);font-weight:600">kuning</span> = bulan berjalan.</p>
     </div>
   </section>
-
   <!-- ===== MANAGER: per PLTU ===== -->
   <section class="view" id="v-pltu" hidden>
     <div class="plant-pick" id="plant-pick" role="group" aria-label="Pilih PLTU"></div>
@@ -1022,6 +1085,6 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=202611301416"></script>
-<script src="app.js?v=202612041600"></script>
+<script src="app.js?v=202612041715"></script>
 </body>
 </html>

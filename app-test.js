@@ -482,7 +482,8 @@ function renderRingkasan(){
   const cnt={aman:0,waspada:0,kritis:0}; ps.forEach(p=>cnt[p.status]++);
   // ---- hero ----
   const hr=new Date().getHours(); const sapa=hr<11?'Selamat pagi':hr<15?'Selamat siang':hr<18?'Selamat sore':'Selamat malam';
-  const nm=(S.profile?.nama||S.profile?.username||'').split(' ')[0];
+  const nm=(S.profile?.username&&!/^manager$/i.test(S.profile.username)?S.profile.username:(S.profile?.nama&&!/^manager$/i.test(S.profile.nama)?S.profile.nama:'')).split(' ')[0];
+  { const h=document.querySelector('header.top'); if(h&&getComputedStyle(h).position==='sticky') document.documentElement.style.setProperty('--nav-h',h.offsetHeight+'px'); }
   const doy=(D(M.asOf)-D('2026-01-01'))/864e5+1, yfr=Math.min(1,doy/365), pa=tg?akum/tg:0;
   const R=62, C=2*Math.PI*R;
   $('#rk-hero').innerHTML=`<div><p class="hi">${sapa}${nm?', '+esc(nm):''} · data s/d ${dLong(M.asOf)}</p>

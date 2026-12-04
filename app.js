@@ -480,11 +480,44 @@ function renderRingkasan(){
   const proj=ps.reduce((a,p)=>a+p.proj,0), r30=ps.reduce((a,p)=>a+p.r30,0), need=Math.max(0,tg-akum)/M.rem;
   const mtd=ps.reduce((a,p)=>a+p.mtd,0), doM=ps.reduce((a,p)=>a+p.doM,0), doPro=ps.reduce((a,p)=>a+p.doPro,0);
   const cnt={aman:0,waspada:0,kritis:0}; ps.forEach(p=>cnt[p.status]++);
+  // ---- hero ----
+  const hr=new Date().getHours(); const sapa=hr<11?'Selamat pagi':hr<15?'Selamat siang':hr<18?'Selamat sore':'Selamat malam';
+  const nm=(S.profile?.username&&!/^manager$/i.test(S.profile.username)?S.profile.username:(S.profile?.nama&&!/^manager$/i.test(S.profile.nama)?S.profile.nama:'')).split(' ')[0];
+  { const h=document.querySelector('header.top'); if(h&&getComputedStyle(h).position==='sticky') document.documentElement.style.setProperty('--nav-h',h.offsetHeight+'px'); }
+  const doy=(D(M.asOf)-D('2026-01-01'))/864e5+1, yfr=Math.min(1,doy/365), pa=tg?akum/tg:0;
+  const R=62, C=2*Math.PI*R;
+  $('#rk-hero').innerHTML=`<div><p class="hi">${sapa}${nm?', '+esc(nm):''} · data s/d ${dLong(M.asOf)}</p>
+      <div class="lbl">Akumulasi pasokan 2026</div>
+      <div class="big num">${f0(akum)}<small>MT</small></div>
+      <div class="sub">${pct(pa)} dari target Waiver <b>${f0(tg)} MT</b> · ${akum>=tg?'target terlampaui':`sisa <b>${f0(tg-akum)} MT</b> dalam ${M.rem} hari`}</div>
+      <div class="bar" title="Realisasi ${pct(pa)} · seharusnya ${pct(yfr)} pada tanggal ini"><i style="width:${Math.min(100,pa*100)}%"></i><b style="left:${yfr*100}%"></b></div>
+      <div class="bar-l"><span>Realisasi ${pct(pa)}</span><span class="e">Prorata waktu ${pct(yfr)}</span><span>${pa>=yfr?'▲ di atas':'▼ di bawah'} jalur ${pct(Math.abs(pa-yfr))}</span></div></div>
+    <div class="rk-ring" aria-label="Capaian ${pct(pa)} dari target Waiver"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="12"/><circle cx="75" cy="75" r="${R}" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,pa))}"/></svg><div class="c"><div><b>${Math.round(pa*100)}%</b><span>target Waiver</span></div></div></div>`;
+  // ---- kartu KPI ----
+  const days=[]; for(let i=29;i>=0;i--) days.push(addDays(M.asOf,-i));
+  const dsum=days.map(d=>ps.reduce((a,p)=>{ let t=0; for(const X of p.partners.values()) t+=X.byDate.get(d)||0; return a+t; },0));
+  const smax=Math.max(1,...dsum,need);
+  const spkPts=dsum.map((v,i)=>`${(i/29*100).toFixed(1)},${(38-v/smax*34).toFixed(1)}`).join(' ');
+  const needY=(38-need/smax*34).toFixed(1);
+  const ico=d=>`<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span>`;
+  const rr=need?r30/need:1, pp=tg?proj/tg:0, pm=doPro?mtd/doPro:0, np=ps.length||1;
+  const cls=x=>x>=1?'up':x>=0.9?'mid':'dn';
   $('#kpis').innerHTML=`
-   <div class="kpi"><span class="eyebrow">Akumulasi 2026</span><span class="v num">${f0(akum)}<small>MT</small></span><span class="s">${pct(akum/tg)} dari target Waiver ${f0(tg)} MT</span><div class="meter"><i style="width:${Math.min(100,akum/tg*100)}%"></i></div><span class="s">Sisa ${f0(Math.max(0,tg-akum))} MT</span></div>
-   <div class="kpi"><span class="eyebrow">Laju vs kebutuhan</span><span class="v num">${f0(r30)}<small>/ ${f0(need)} MT/hari</small></span><span class="s">Laju 30 hari terhadap kebutuhan harian ke target Waiver (${M.rem} hari tersisa)</span></div>
-   <div class="kpi"><span class="eyebrow">Proyeksi 31 Desember</span><span class="v num">${f0(proj)}<small>MT</small></span><span class="s">${pct(proj/tg)} dari Waiver · ${proj>=tg?'surplus':'kurang'} ${f0(Math.abs(tg-proj))} MT</span></div>
-   <div class="kpi"><span class="eyebrow">${MONTHS_L[M.curM]} s/d tgl ${M.dayOfM}</span><span class="v num">${f0(mtd)}<small>MT</small></span><span class="s">${doM?`${pct(mtd/doPro)} dari DO prorata · DO penuh ${f0(doM)} MT`:'DO bulan ini belum diisi'}</span><span class="s"><span class="pill aman">${cnt.aman} aman</span> <span class="pill waspada">${cnt.waspada} waspada</span> <span class="pill kritis">${cnt.kritis} kritis</span></span></div>`;
+   <div class="kpi"><div class="top">${ico('<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>')}<span class="delta ${cls(rr)}">${pct(rr)} kebutuhan</span></div>
+     <span class="eyebrow">Laju 30 hari</span><span class="v num">${f0(r30)}<small>MT/hari</small></span>
+     <svg class="spk" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="${needY}" y2="${needY}" stroke="var(--warn)" stroke-dasharray="2 2" stroke-width="1" vector-effect="non-scaling-stroke"/><polyline points="0,40 ${spkPts} 100,40" fill="color-mix(in srgb,var(--accent) 16%,transparent)" stroke="none"/><polyline points="${spkPts}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+     <span class="s">Butuh ${f0(need)} MT/hari agar Waiver tercapai (garis putus-putus)</span></div>
+   <div class="kpi"><div class="top">${ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<span class="delta ${cls(pp)}">${proj>=tg?'+':'−'}${f0(Math.abs(proj-tg))} MT</span></div>
+     <span class="eyebrow">Proyeksi 31 Desember</span><span class="v num">${f0(proj)}<small>MT</small></span>
+     <div class="meter"><i style="width:${Math.min(100,pp*100)}%"></i></div><span class="s">${pct(pp)} dari Waiver · ${proj>=tg?'surplus':'kurang'} bila laju 30 hari bertahan</span></div>
+   <div class="kpi"><div class="top">${ico('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>')}<span class="delta ${doM?cls(pm):'mid'}">${doM?pct(pm)+' prorata':'DO belum ada'}</span></div>
+     <span class="eyebrow">${MONTHS_L[M.curM]} s/d tgl ${M.dayOfM}</span><span class="v num">${f0(mtd)}<small>MT</small></span>
+     <div class="meter"><i style="width:${doM?Math.min(100,mtd/doM*100):0}%"></i></div><span class="s">${doM?`${pct(mtd/doM)} dari DO penuh ${f0(doM)} MT`:'Isi DO bulan ini di sheet Rekap'}</span></div>
+   <div class="kpi"><div class="top">${ico('<path d="M3 21h18"/><path d="M5 21V10l5 3V8l5 3V4h4v17"/>')}<span class="delta ${cnt.kritis?'dn':cnt.waspada?'mid':'up'}">${cnt.kritis?cnt.kritis+' kritis':cnt.waspada?cnt.waspada+' waspada':'semua aman'}</span></div>
+     <span class="eyebrow">Status ${ps.length} PLTU</span><span class="v num">${cnt.aman}<small>aman</small></span>
+     <div class="seg"><i style="width:${cnt.aman/np*100}%;background:var(--good)"></i><i style="width:${cnt.waspada/np*100}%;background:var(--warn)"></i><i style="width:${cnt.kritis/np*100}%;background:var(--crit)"></i></div>
+     <div class="stt"><span class="pill aman">${cnt.aman} aman</span><span class="pill waspada">${cnt.waspada} waspada</span><span class="pill kritis">${cnt.kritis} kritis</span></div></div>`;
+  document.querySelectorAll('.rk-nav a').forEach(a=>a.onclick=e=>{ e.preventDefault(); document.getElementById(a.dataset.go)?.scrollIntoView({behavior:'smooth',block:'start'}); document.querySelectorAll('.rk-nav a').forEach(x=>x.classList.toggle('on',x===a)); });
   renderMap();
   const tot=Array.from({length:12},(_,i)=>ps.reduce((a,p)=>a+p.monthly[i],0));
   const dos=Array.from({length:12},(_,i)=>ps.reduce((a,p)=>a+(p.do[i]||0),0));

@@ -503,10 +503,10 @@ function renderRingkasan(){
   const rr=need?r30/need:1, pp=tg?proj/tg:0, pm=doPro?mtd/doPro:0, np=ps.length||1;
   const cls=x=>x>=1?'up':x>=0.9?'mid':'dn';
   $('#kpis').innerHTML=`
-   <div class="kpi"><div class="top">${ico('<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>')}<span class="delta ${cls(rr)}">${pct(rr)} kebutuhan</span></div>
+   <div class="kpi kpi-click" id="kpi-laju" role="button" tabindex="0" title="Lihat rincian laju harian per PLTU & mitra"><div class="top">${ico('<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>')}<span class="delta ${cls(rr)}">${pct(rr)} kebutuhan</span></div>
      <span class="eyebrow">Laju 30 hari</span><span class="v num">${f0(r30)}<small>MT/hari</small></span>
      <svg class="spk" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="${needY}" y2="${needY}" stroke="var(--warn)" stroke-dasharray="2 2" stroke-width="1" vector-effect="non-scaling-stroke"/><polyline points="0,40 ${spkPts} 100,40" fill="color-mix(in srgb,var(--accent) 16%,transparent)" stroke="none"/><polyline points="${spkPts}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-     <span class="s">Butuh ${f0(need)} MT/hari agar Waiver tercapai (garis putus-putus)</span></div>
+     <span class="s">Butuh ${f0(need)} MT/hari agar Waiver tercapai (garis putus-putus)</span><span class="more-l">Rincian per PLTU &amp; mitra →</span></div>
    <div class="kpi"><div class="top">${ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<span class="delta ${cls(pp)}">${proj>=tg?'+':'−'}${f0(Math.abs(proj-tg))} MT</span></div>
      <span class="eyebrow">Proyeksi 31 Desember</span><span class="v num">${f0(proj)}<small>MT</small></span>
      <div class="meter"><i style="width:${Math.min(100,pp*100)}%"></i></div><span class="s">${pct(pp)} dari Waiver · ${proj>=tg?'surplus':'kurang'} bila laju 30 hari bertahan</span></div>
@@ -517,6 +517,8 @@ function renderRingkasan(){
      <span class="eyebrow">Status ${ps.length} PLTU</span><span class="v num">${cnt.aman}<small>aman</small></span>
      <div class="seg"><i style="width:${cnt.aman/np*100}%;background:var(--good)"></i><i style="width:${cnt.waspada/np*100}%;background:var(--warn)"></i><i style="width:${cnt.kritis/np*100}%;background:var(--crit)"></i></div>
      <div class="stt"><span class="pill aman">${cnt.aman} aman</span><span class="pill waspada">${cnt.waspada} waspada</span><span class="pill kritis">${cnt.kritis} kritis</span></div></div>`;
+  initLaju(); { const k=$('#kpi-laju'); if(k){ k.onclick=openLaju; k.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openLaju(); } }; } }
+  if($('#dlg-laju').open) renderLaju();
   document.querySelectorAll('.rk-nav a').forEach(a=>a.onclick=e=>{ e.preventDefault(); document.getElementById(a.dataset.go)?.scrollIntoView({behavior:'smooth',block:'start'}); document.querySelectorAll('.rk-nav a').forEach(x=>x.classList.toggle('on',x===a)); });
   renderMap();
   const tot=Array.from({length:12},(_,i)=>ps.reduce((a,p)=>a+p.monthly[i],0));
@@ -831,6 +833,61 @@ function renderJenis(){
   const noJ=(S.partnersRaw||[]).filter(p=>!p.jenis).map(p=>p.name+' ('+p.plant+')');
   $('#jn-note').innerHTML=`Jenis diambil dari kolom mitra di Excel (CS / WC / SD) atau dari laporan online mitra. ${agg.has('SD/WC')?'"Campuran SD/WC" = mitra yang di Excel tercatat memasok keduanya tanpa rincian. ':''}Januari–Maret dari file Nominasi Rakor (total bulanan per mitra & jenis), April dan seterusnya dari data harian.${noJ.length?` Mitra tanpa jenis: ${esc(noJ.join(', '))} — atur di <b>Mitra & Akses → Data induk</b>.`:''}`;
 }
+
+/* ---------- rincian laju realisasi harian ---------- */
+const LJ={n:30,plant:'',open:new Set()};
+function openLaju(){ const dlg=$('#dlg-laju'); renderLaju(); if(!dlg.open) dlg.showModal(); }
+function renderLaju(){
+  const M=S.M, ps=M.plants, n=LJ.n;
+  const days=[]; for(let i=n-1;i>=0;i--) days.push(addDays(M.asOf,-i));
+  const last7=days.slice(-7), prev7=days.slice(-14,-7);
+  const avg=(m,ds)=>ds.reduce((a,d)=>a+(m.get(d)||0),0)/ds.length;
+  const sel=LJ.plant?ps.filter(p=>p.name===LJ.plant):ps;
+  const tot=days.map(d=>sel.reduce((a,p)=>a+(p.byDate.get(d)||0),0));
+  const need=sel.reduce((a,p)=>a+p.need,0);
+  const ma=tot.map((_,i)=>{ const w=tot.slice(Math.max(0,i-6),i+1); return w.reduce((a,b)=>a+b,0)/w.length; });
+  const r=tot.reduce((a,b)=>a+b,0)/n, r7=avg(new Map(days.map((d,i)=>[d,tot[i]])),last7), rp7=avg(new Map(days.map((d,i)=>[d,tot[i]])),prev7);
+  const zero=tot.filter(v=>v<=0).length, best=Math.max(...tot), bi=tot.indexOf(best);
+  // header
+  $('#lj-plant').innerHTML='<option value="">Seluruh PLTU</option>'+ps.map(p=>`<option ${p.name===LJ.plant?'selected':''}>${esc(p.name)}</option>`).join('');
+  $('#lj-plant').onchange=e=>{ LJ.plant=e.target.value; renderLaju(); };
+  $('#lj-n').querySelectorAll('button').forEach(b=>{ b.setAttribute('aria-selected',String(+b.dataset.n===n)); b.onclick=()=>{ LJ.n=+b.dataset.n; renderLaju(); }; });
+  const cls=x=>x>=1?'up':x>=0.9?'mid':'dn';
+  $('#lj-kpi').innerHTML=`<div><span class="eyebrow">Rata-rata ${n} hari</span><b>${f0(r)}</b><small>MT/hari</small></div>
+    <div><span class="eyebrow">7 hari terakhir</span><b>${f0(r7)}</b><small>MT/hari <span class="delta ${r7>=rp7?'up':'dn'}">${rp7?(r7>=rp7?'▲':'▼')+' '+pct(Math.abs(r7/rp7-1)):'–'}</span></small></div>
+    <div><span class="eyebrow">Kebutuhan ke Waiver</span><b>${f0(need)}</b><small>MT/hari <span class="delta ${cls(need?r/need:1)}">${need?pct(r/need):'tercapai'}</span></small></div>
+    <div><span class="eyebrow">Hari tertinggi</span><b>${f0(best)}</b><small>MT · ${best>0?dLabel(days[bi]):'–'}</small></div>
+    <div><span class="eyebrow">Hari tanpa pasokan</span><b>${zero}</b><small>dari ${n} hari</small></div>`;
+  // chart: bars + MA + need line (SVG)
+  const W=900,H=230,pl=44,pr=8,pt=12,pb=26, iw=W-pl-pr, ih=H-pt-pb;
+  const mx=Math.max(1,...tot,need)*1.08, bw=iw/n, y=v=>pt+ih-(v/mx)*ih;
+  const ticks=[0,.25,.5,.75,1].map(f=>mx*f);
+  const lab=i=>{ const d=days[i]; return +d.slice(8)+(i===0||d.slice(8)==='01'?' '+MONTHS[+d.slice(5,7)-1]:''); };
+  const step=Math.ceil(n/15);
+  $('#lj-chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Realisasi harian ${n} hari">
+    ${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end">${t>=1000?(t/1000).toFixed(1).replace('.',',')+'rb':Math.round(t)}</text>`).join('')}
+    ${tot.map((v,i)=>`<rect class="lj-b" data-i="${i}" x="${pl+i*bw+bw*.12}" y="${y(v)}" width="${bw*.76}" height="${Math.max(0,pt+ih-y(v))}" rx="2" fill="${v<=0?'var(--crit)':need&&v<need?'color-mix(in srgb,var(--accent) 45%,var(--surface))':'var(--accent)'}"><title>${dLong(days[i])}: ${f1(v)} MT${need?` (${pct(v/need)} kebutuhan)`:''}</title></rect>`).join('')}
+    ${need?`<line x1="${pl}" x2="${W-pr}" y1="${y(need)}" y2="${y(need)}" stroke="var(--warn)" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-pr}" y="${y(need)-5}" text-anchor="end" class="lj-nl">butuh ${f0(need)}/hari</text>`:''}
+    <polyline points="${ma.map((v,i)=>`${pl+i*bw+bw/2},${y(v)}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2" opacity=".75"/>
+    ${days.map((d,i)=>i%step===0?`<text x="${pl+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${lab(i)}</text>`:'').join('')}
+  </svg>`;
+  // table: per PLTU (+ mitra)
+  const rowsP=ps.map(p=>{ const a=avg(p.byDate,days), a7=avg(p.byDate,last7), b7=avg(p.byDate,prev7); return {p,a,a7,b7,need:p.need}; }).sort((x,y)=>y.a-x.a);
+  const spk=(m,w=110,h=26)=>{ const v=days.map(d=>m.get(d)||0), mm=Math.max(1,...v); return `<svg class="lj-spk" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${v.map((x,i)=>`<rect x="${i*w/v.length}" y="${h-x/mm*h}" width="${Math.max(1,w/v.length-1)}" height="${x/mm*h}" fill="${x>0?'var(--accent)':'transparent'}"/>`).join('')}</svg>`; };
+  const tr=(a7,b7)=>b7>0?`<span class="delta ${a7>=b7?'up':'dn'}">${a7>=b7?'▲':'▼'} ${pct(Math.abs(a7/b7-1))}</span>`:(a7>0?'<span class="delta up">baru</span>':'<span class="hint">–</span>');
+  let body='';
+  for(const o of rowsP){ if(LJ.plant&&o.p.name!==LJ.plant) continue; const op=LJ.open.has(o.p.name)||!!LJ.plant;
+    const ratio=o.need?o.a/o.need:null;
+    body+=`<tr class="lj-p${op?' open':''}" data-p="${esc(o.p.name)}"><td><button type="button" class="lj-tg" aria-expanded="${op}">${op?'▾':'▸'}</button> <strong>${esc(o.p.name)}</strong></td>
+      <td class="r num"><b>${f1(o.a)}</b></td><td class="r num">${f1(o.a7)}</td><td>${tr(o.a7,o.b7)}</td><td class="r num">${o.need?f1(o.need):'<span class="hint">tercapai</span>'}</td>
+      <td>${ratio==null?'<span class="pill aman">Waiver tercapai</span>':`<div class="lj-bar"><i class="${cls(ratio)}" style="width:${Math.min(100,ratio*100)}%"></i><span>${pct(ratio)}</span></div>`}</td><td>${spk(o.p.byDate)}</td></tr>`;
+    if(op){ const xs=[...o.p.partners.values()].map(X=>({X,a:avg(X.byDate,days),a7:avg(X.byDate,last7),b7:avg(X.byDate,prev7),last:X.lastDate})).filter(x=>x.a>0||x.a7>0).sort((a,b)=>b.a-a.a);
+      body+=xs.map(x=>`<tr class="lj-m"><td><a class="mlink" data-mitra="${esc(x.X.name)}" href="#">${esc(x.X.name)}</a> <span class="hint">${o.a?pct(x.a/o.a):''}</span></td><td class="r num">${f1(x.a)}</td><td class="r num">${f1(x.a7)}</td><td>${tr(x.a7,x.b7)}</td><td class="r hint">${x.last?'kirim terakhir '+dLabel(x.last):''}</td><td></td><td>${spk(x.X.byDate)}</td></tr>`).join('')||`<tr class="lj-m"><td colspan="7" class="hint">Tidak ada pasokan dalam ${n} hari.</td></tr>`; } }
+  $('#tbl-lj').innerHTML=`<thead><tr><th>PLTU / mitra</th><th class="r">Rata² ${n} hari</th><th class="r">Rata² 7 hari</th><th>Tren 7 hari</th><th class="r">Butuh/hari</th><th>Laju vs kebutuhan</th><th>Pola ${n} hari</th></tr></thead><tbody>${body}</tbody>`;
+  $('#tbl-lj').querySelectorAll('tr.lj-p').forEach(trr=>trr.onclick=e=>{ if(e.target.closest('a')) return; const k=trr.dataset.p; LJ.open.has(k)?LJ.open.delete(k):LJ.open.add(k); renderLaju(); });
+  $('#lj-sub').textContent=`${LJ.plant?'PLTU '+LJ.plant:'Seluruh PLTU'} · ${dLabel(days[0])} – ${dLabel(days[n-1])} · satuan MT/hari`;
+}
+function initLaju(){ if(S.ljInit) return; S.ljInit=true; $('#lj-close').onclick=()=>$('#dlg-laju').close(); $('#dlg-laju').addEventListener('click',e=>{ if(e.target===e.currentTarget) e.currentTarget.close(); }); }
 
 /* ---------- input tabel bulanan ---------- */
 const DOW=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];

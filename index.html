@@ -652,6 +652,40 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
   .rk-kpis .kpi .ic{display:none}
   .rk-nav{top:0}
 }
+
+/* rincian laju */
+.kpi-click{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.kpi-click:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(16,40,32,.06),0 16px 32px -18px rgba(16,40,32,.35)}
+.kpi-click:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kpi .more-l{font-size:12px;font-weight:700;color:var(--accent);margin-top:2px}
+.dlg-laju{width:min(1100px,96vw);max-height:94vh;margin:3vh auto;flex-direction:column}
+.dlg-laju[open]{display:flex}
+.lj-body{overflow:auto;padding:14px 20px 22px}
+.lj-ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.lj-ctl select{width:auto;min-width:200px}
+.lj-kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.lj-kpi>div{background:var(--surface-2);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.lj-kpi b{font-family:var(--f-display);font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1}
+.lj-kpi small{font-size:12px;color:var(--muted)}
+.delta{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.delta.up{background:var(--good-bg);color:var(--good-ink)} .delta.dn{background:var(--crit-bg);color:var(--crit-ink)} .delta.mid{background:var(--warn-bg);color:var(--warn-ink)}
+.lj-chart svg{width:100%;height:auto;display:block}
+.lj-chart text{font-size:11px;fill:var(--muted)}
+.lj-chart .lj-nl{fill:var(--warn-ink);font-weight:700}
+.lj-chart rect.lj-b:hover{opacity:.75}
+.lj-t{font-size:13px;width:100%}
+.lj-t td,.lj-t th{padding:6px 8px;white-space:nowrap;vertical-align:middle}
+.lj-t tr.lj-p{cursor:pointer} .lj-t tr.lj-p:hover td{background:var(--accent-soft)}
+.lj-t tr.lj-p.open td{background:color-mix(in srgb,var(--accent-soft) 60%,var(--surface));border-bottom-color:transparent}
+.lj-t tr.lj-m td{font-size:12.5px;background:var(--surface-2)}
+.lj-t tr.lj-m td:first-child{padding-left:34px}
+.lj-tg{border:none;background:none;font-size:13px;color:var(--muted);cursor:pointer;padding:0 4px}
+.lj-bar{position:relative;height:18px;min-width:130px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+.lj-bar i{position:absolute;inset:0 auto 0 0}
+.lj-bar i.up{background:color-mix(in srgb,var(--good) 45%,var(--surface))} .lj-bar i.mid{background:color-mix(in srgb,var(--warn) 55%,var(--surface))} .lj-bar i.dn{background:color-mix(in srgb,var(--crit) 40%,var(--surface))}
+.lj-bar span{position:relative;font-size:11.5px;font-weight:700;padding:0 7px;line-height:18px}
+.lj-spk{width:110px;height:26px;display:block}
+@media (max-width:640px){ .dlg-laju{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0} .lj-kpi{grid-template-columns:1fr 1fr} .lj-body{padding:12px} }
 </style>
 </head>
 <body>
@@ -679,6 +713,18 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
     <button type="button" class="btn ghost sm" id="cari-close">Tutup</button></div>
   <ul id="cari-res" role="listbox"></ul>
   <p class="hint cari-foot">↑↓ pilih · Enter buka profil · Esc tutup · pintasan: tekan <kbd>/</kbd> atau <kbd>Ctrl</kbd>+<kbd>K</kbd> di mana saja</p>
+</dialog>
+<dialog id="dlg-laju" class="dlg dlg-laju" aria-label="Rincian laju realisasi harian">
+  <div class="pr-bar"><div><h2 style="font-size:18px;margin:0">Laju realisasi harian</h2><p class="hint" id="lj-sub" style="margin:2px 0 0"></p></div><button type="button" class="btn ghost sm" id="lj-close">Tutup ✕</button></div>
+  <div class="lj-body">
+    <div class="lj-ctl"><select id="lj-plant" aria-label="Pilih PLTU"></select><div class="seg" id="lj-n" role="tablist" aria-label="Rentang"><button type="button" data-n="14">14 hari</button><button type="button" data-n="30">30 hari</button><button type="button" data-n="60">60 hari</button><button type="button" data-n="90">90 hari</button></div></div>
+    <div class="lj-kpi" id="lj-kpi"></div>
+    <div class="lj-chart" id="lj-chart"></div>
+    <div class="legend"><span><i class="sw"></i>Pasokan harian ≥ kebutuhan</span><span><i class="sw" style="background:color-mix(in srgb,var(--accent) 45%,var(--surface))"></i>Di bawah kebutuhan</span><span><i class="sw" style="background:var(--crit)"></i>Tanpa pasokan</span><span><i class="sw line" style="background:var(--ink)"></i>Rata-rata bergerak 7 hari</span><span><i class="sw line" style="background:var(--warn)"></i>Kebutuhan/hari ke Waiver</span></div>
+    <h3 style="margin:18px 0 8px;font-size:15px">Per PLTU <span class="hint" style="font-weight:400">— klik baris untuk melihat tiap mitra</span></h3>
+    <div class="tbl-wrap"><table id="tbl-lj" class="lj-t"></table></div>
+    <p class="hint" style="margin:10px 0 0">Laju = rata-rata MT per hari kalender (hari tanpa kiriman dihitung 0). Kebutuhan/hari = sisa target Waiver PLTU ÷ hari tersisa sampai 31 Desember. Tren 7 hari = 7 hari terakhir dibanding 7 hari sebelumnya.</p>
+  </div>
 </dialog>
 <dialog id="dlg-profil" class="dlg dlg-profil" aria-label="Profil mitra">
   <div class="pr-bar"><span class="eyebrow">Profil mitra</span><button type="button" class="btn ghost sm" id="pr-close">Tutup ✕</button></div>
@@ -1085,6 +1131,6 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=202611301416"></script>
-<script src="app.js?v=202612041715"></script>
+<script src="app.js?v=202612071030"></script>
 </body>
 </html>

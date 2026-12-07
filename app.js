@@ -416,6 +416,42 @@ function renderNotSubmitted(){
         <td>${pc.length?pc.map(p=>`${esc(p.nama||p.username||'')}${p.hp?` <span class="mono hint">${esc(p.hp)}</span>`:''}`).join('<br>'):'<span class="hint">Belum punya akun</span>'}</td>
         <td>${wa&&c.late.length?`<a class="wa" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</td></tr>`; }).join('')}</tbody>`
     :`<tbody><tr><td class="empty">Semua mitra pada cakupan ini sudah input sampai ${dLong(h1)}.</td></tr></tbody>`;
+  // ---- tampilan kalender 7 hari ----
+  const NSV=S.nsView||'kal';
+  $('#ns-view').querySelectorAll('button').forEach(b=>{ b.setAttribute('aria-selected',String(b.dataset.v===NSV)); b.onclick=()=>{ S.nsView=b.dataset.v; renderNotSubmitted(); }; });
+  $('#ns-kal-wrap').hidden=NSV!=='kal'; $('#ns-list-wrap').hidden=NSV!=='list';
+  const d7=[]; for(let i=6;i>=0;i--) d7.push(addDays(h1,-i));
+  const cell=new Map(); for(const r of S.rows||[]){ if(r.tanggal<d7[0]||r.tanggal>h1) continue; const k=r.partner_id+'|'+r.tanggal; const o=cell.get(k)||{v:0,n:0}; o.v+=+r.volume||0; o.n++; cell.set(k,o); }
+  const plantsF=M.plants.filter(p=>!fp||p.name===fp);
+  let kb='';
+  for(const P of plantsF){ const xs=pairs.filter(x=>x.p.plant===P.name).sort((a,b)=>(b.gap??1e9)-(a.gap??1e9)||normCo(a.p.name).localeCompare(normCo(b.p.name)));
+    const shown=showOk?xs:xs.filter(x=>x.gap!==0); if(!shown.length) continue;
+    const late=xs.filter(x=>x.gap!==0).length;
+    kb+=`<tr class="grp"><td colspan="${d7.length+2}">PLTU ${esc(P.name)} · ${late?`${late} dari ${xs.length} mitra belum update`:'semua mitra sudah update'}</td></tr>`;
+    kb+=shown.map(x=>`<tr><td><a class="mlink" data-mitra="${esc(x.p.name)}" href="#">${esc(x.p.name)}</a></td>${d7.map(d=>{ const c=cell.get(x.p.id+'|'+d);
+        const cl=c?(c.v>0?'ok':'nol'):'no'; const tx=c?(c.v>0?(c.v>=100?f0(c.v):f1(c.v)):'0'):'✕';
+        return `<td class="c"><span class="cell ${cl}" title="${esc(x.p.name)} · ${esc(P.name)} · ${dLong(d)}: ${c?(c.v>0?f1(c.v)+' MT':'lapor 0 MT (ada kendala)'):'belum ada laporan'}">${tx}</span></td>`; }).join('')}
+      <td class="r sum"><span class="pill ${sev(x.gap)}">${x.gap===0?'Lengkap':x.last?'terakhir '+dLabel(x.last):'belum pernah'}</span></td></tr>`).join(''); }
+  const DW2=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  $('#tbl-nskal').innerHTML=kb?`<thead><tr><th>Mitra</th>${d7.map(d=>`<th class="d">${+d.slice(8)} ${MONTHS[+d.slice(5,7)-1]}<small>${DW2[new Date(d+'T00:00:00').getDay()]}</small></th>`).join('')}<th class="r">Status</th></tr></thead><tbody>${kb}</tbody>`
+    :`<tbody><tr><td class="empty">Semua mitra pada cakupan ini sudah input sampai ${dLong(h1)}.</td></tr></tbody>`;
+  if(!$('#ns-kal-wrap').nextElementSibling?.classList.contains('ns-leg')) $('#ns-kal-wrap').insertAdjacentHTML('afterend','<div class="ns-leg" id="ns-leg"><span><i style="background:var(--good-bg);border:1px solid var(--good)"></i>Ada pasokan (angka = MT)</span><span><i style="background:var(--warn-bg);border:1px solid var(--warn)"></i>Lapor 0 MT (kendala)</span><span><i style="background:var(--crit-bg);border:1px solid var(--crit)"></i>✕ Belum ada laporan</span></div>');
+  $('#ns-leg').hidden=NSV!=='kal';
+  // ---- salin daftar untuk grup WA ----
+  $('#ns-copy').onclick=async()=>{ const by=new Map(); for(const c of pending) for(const x of c.late){ const a=by.get(x.p.plant)||[]; a.push(`• ${x.p.name} — ${x.last?'terakhir '+dLong(x.last):'belum pernah input'}`); by.set(x.p.plant,a); }
+    const txt=`*Mitra belum update realisasi harian s/d ${dLong(h1)}*\n`+M.plants.filter(p=>by.has(p.name)).map(p=>`\n*PLTU ${p.name}*\n`+by.get(p.name).join('\n')).join('\n')+`\n\nMohon segera input di https://dashmitrabio.github.io\nTerima kasih. — PLN EPI Kalimantan`;
+    try{ await navigator.clipboard.writeText(txt); toast('Daftar disalin — tempel di grup WhatsApp'); }catch(e){ prompt('Salin teks berikut:',txt); } };
+  // ---- strip peringatan di atas & badge navigasi ----
+  const strip=$('#ns-strip'), badge=$('#ns-badge');
+  if(!fp){ badge.hidden=!pending.length; badge.textContent=pending.length;
+    strip.hidden=false; strip.classList.toggle('ok',!pending.length);
+    const top=pending.slice(0,10);
+    strip.innerHTML=pending.length?`<span class="ic">!</span><div class="tx"><b>${pending.length} mitra belum update realisasi s/d ${dLong(h1)}</b><span class="hint">${c7?`<b style="color:var(--crit-ink)">${c7} tertinggal ≥ 7 hari</b> · `:''}${c3?`${c3} tertinggal 3–6 hari · `:''}${c1} tertinggal 1–2 hari · ${done.length} mitra sudah lengkap</span></div>
+      <div class="who">${top.map(c=>`<a href="#" class="${c.worst>=7?'k':c.worst>=3?'w':''}" data-go-ns="${esc(c.name)}" title="${esc(c.late.map(x=>x.p.plant+': '+(x.last?'terakhir '+dLabel(x.last):'belum pernah')).join(' · '))}">${esc(c.name)} · ${lbl(c.worst)}</a>`).join('')}${pending.length>top.length?`<a href="#" data-go-ns="">+${pending.length-top.length} lainnya</a>`:''}</div>
+      <button type="button" class="btn sm" id="ns-go">Lihat kalender</button>`
+      :`<span class="ic">✓</span><div class="tx"><b>Semua mitra aktif sudah update s/d ${dLong(h1)}</b></div>`;
+    const go=()=>{ S.nsView='kal'; renderNotSubmitted(); $('#ns-panel').scrollIntoView({behavior:'smooth',block:'start'}); };
+    $('#ns-go')&&($('#ns-go').onclick=go); strip.querySelectorAll('[data-go-ns]').forEach(a=>a.onclick=e=>{ e.preventDefault(); go(); }); }
 }
 function renderYearMonths(){
   const M=S.M, sel=$('#ym-plant'); const ps=M.plants;

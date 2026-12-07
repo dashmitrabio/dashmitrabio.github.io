@@ -686,6 +686,39 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .lj-bar span{position:relative;font-size:11.5px;font-weight:700;padding:0 7px;line-height:18px}
 .lj-spk{width:110px;height:26px;display:block}
 @media (max-width:640px){ .dlg-laju{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0} .lj-kpi{grid-template-columns:1fr 1fr} .lj-body{padding:12px} }
+
+/* belum input: strip, badge, kalender */
+.ns-strip{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:var(--crit-bg);border:1px solid color-mix(in srgb,var(--crit) 30%,transparent);color:var(--ink)}
+.ns-strip[hidden]{display:none}
+.ns-strip.ok{background:var(--good-bg);border-color:color-mix(in srgb,var(--good) 30%,transparent)}
+.ns-strip .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--crit);color:#fff;font-weight:800;font-size:18px;flex:none}
+.ns-strip.ok .ic{background:var(--good)}
+.ns-strip .tx{flex:1;min-width:220px}
+.ns-strip .tx b{font-size:16px}
+.ns-strip .tx .hint{display:block;margin-top:2px}
+.ns-strip .who{display:flex;gap:6px;flex-wrap:wrap}
+.ns-strip .who a{font-size:12px;font-weight:600;text-decoration:none;padding:3px 9px;border-radius:999px;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.ns-strip .who a.k{border-color:var(--crit);color:var(--crit-ink)} .ns-strip .who a.w{border-color:var(--warn);color:var(--warn-ink)}
+.nav-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--crit);color:#fff;font-size:11px;font-weight:800;margin-left:4px;line-height:1}
+.nav-badge[hidden]{display:none}
+.ns-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 10px}
+.ns-kal{font-size:13px;width:100%}
+.ns-kal th,.ns-kal td{padding:5px 6px;white-space:nowrap;vertical-align:middle}
+.ns-kal th.d{text-align:center;font-size:11px;min-width:44px}
+.ns-kal th.d small{display:block;font-weight:500;color:var(--muted)}
+.ns-kal td.c{text-align:center}
+.ns-kal .cell{display:inline-grid;place-items:center;width:34px;height:26px;border-radius:7px;font-size:11px;font-weight:700}
+.ns-kal .cell.ok{background:var(--good-bg);color:var(--good-ink)}
+.ns-kal .cell.nol{background:var(--warn-bg);color:var(--warn-ink)}
+.ns-kal .cell.no{background:var(--crit-bg);color:var(--crit-ink)}
+.ns-kal .cell.na{background:var(--surface-2);color:var(--muted)}
+.ns-kal tr.grp td{background:var(--surface-2);font-weight:700;font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-2)}
+.ns-kal td.sum{font-weight:700}
+.ns-kal tr:hover td{background:color-mix(in srgb,var(--accent-soft) 50%,transparent)}
+.ns-kal tr.grp:hover td{background:var(--surface-2)}
+.ns-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:8px}
+.ns-leg span{display:inline-flex;align-items:center;gap:5px}
+.ns-leg i{display:inline-block;width:16px;height:12px;border-radius:3px}
 </style>
 </head>
 <body>
@@ -876,8 +909,9 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
   <section class="view" id="v-ringkasan" hidden>
     <div class="rk-hero" id="rk-hero"></div>
     <div class="kpis rk-kpis" id="kpis"></div>
+    <div class="ns-strip" id="ns-strip" hidden></div>
     <nav class="rk-nav" aria-label="Bagian ringkasan">
-      <a href="#" data-go="rk-bulan">Bulan ini</a><a href="#" data-go="rk-tren">Tren &amp; peta</a><a href="#" data-go="jn-panel">Jenis biomassa</a><a href="#" data-go="ak-panel">Aktivitas</a><a href="#" data-go="ns-panel">Belum input</a><a href="#" data-go="rk-status">Status PLTU</a>
+      <a href="#" data-go="rk-bulan">Bulan ini</a><a href="#" data-go="ns-panel" class="ns-nav">Belum input <span class="nav-badge" id="ns-badge" hidden></span></a><a href="#" data-go="rk-tren">Tren &amp; peta</a><a href="#" data-go="jn-panel">Jenis biomassa</a><a href="#" data-go="ak-panel">Aktivitas</a><a href="#" data-go="rk-status">Status PLTU</a>
     </nav>
     <div class="rk-grid rk-a">
       <div class="panel rk" id="rk-bulan">
@@ -889,6 +923,15 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
         <div class="panel-head"><h2>Perlu perhatian</h2><p id="alert-count"></p></div>
         <div class="alerts" id="top-alerts"></div>
       </div>
+    </div>
+    <div class="panel rk" id="ns-panel">
+      <div class="panel-head ym-head"><div><h2 id="ns-title">Mitra belum input</h2><p id="ns-sub"></p></div>
+        <div class="row"><select id="ns-plant" aria-label="Filter mitra per PLTU"></select><select id="ns-scope" aria-label="Cakupan mitra"><option value="30">Mitra aktif 30 hari terakhir</option><option value="90">Mitra aktif 90 hari terakhir</option><option value="all">Semua mitra</option></select><label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ns-ok" style="width:auto"> Tampilkan yang sudah lengkap</label></div></div>
+      <div class="ns-sum" id="ns-sum"></div>
+      <div class="ns-tools"><div class="seg" id="ns-view" role="tablist" aria-label="Tampilan"><button type="button" data-v="kal">Kalender 7 hari</button><button type="button" data-v="list">Daftar &amp; WhatsApp</button></div><button type="button" class="btn ghost sm" id="ns-copy">Salin daftar untuk grup WA</button></div>
+      <div class="tbl-wrap" id="ns-kal-wrap"><table id="tbl-nskal" class="ns-kal"></table></div>
+      <div class="tbl-wrap" id="ns-list-wrap"><table id="tbl-ns"></table></div>
+      <p class="hint" style="margin:10px 0 0">Input dihitung dari laporan online mitra maupun angka di Excel, termasuk laporan 0 MT dengan kendala. "Hari tanpa input" dihitung sampai H-1 (kemarin). Satu baris per perusahaan mitra; label berwarna menunjukkan input terakhir di tiap PLTU yang dipasoknya. Tombol WhatsApp membuka pesan pengingat ke PIC akun mitra (berisi daftar PLTU yang tertinggal) bila sudah terdaftar.</p>
     </div>
     <div class="rk-grid rk-b">
       <div class="panel rk" id="rk-tren">
@@ -919,13 +962,6 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
       <div class="ns-sum" id="ak-sum"></div>
       <div class="tbl-wrap ak-wrap"><table id="tbl-ak"></table></div>
       <p class="hint" style="margin:10px 0 0">Satu baris = satu kali simpan oleh mitra (online) atau satu perubahan yang terbawa sinkron Excel. Waktu = saat data masuk ke sistem. Laporan yang diubah ulang tampil dengan waktu terbarunya.</p>
-    </div>
-    <div class="panel rk" id="ns-panel">
-      <div class="panel-head ym-head"><div><h2 id="ns-title">Mitra belum input</h2><p id="ns-sub"></p></div>
-        <div class="row"><select id="ns-plant" aria-label="Filter mitra per PLTU"></select><select id="ns-scope" aria-label="Cakupan mitra"><option value="30">Mitra aktif 30 hari terakhir</option><option value="90">Mitra aktif 90 hari terakhir</option><option value="all">Semua mitra</option></select><label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ns-ok" style="width:auto"> Tampilkan yang sudah lengkap</label></div></div>
-      <div class="ns-sum" id="ns-sum"></div>
-      <div class="tbl-wrap"><table id="tbl-ns"></table></div>
-      <p class="hint" style="margin:10px 0 0">Input dihitung dari laporan online mitra maupun angka di Excel, termasuk laporan 0 MT dengan kendala. "Hari tanpa input" dihitung sampai H-1 (kemarin). Satu baris per perusahaan mitra; label berwarna menunjukkan input terakhir di tiap PLTU yang dipasoknya. Tombol WhatsApp membuka pesan pengingat ke PIC akun mitra (berisi daftar PLTU yang tertinggal) bila sudah terdaftar.</p>
     </div>
     <div class="panel rk" id="rk-status">
       <div class="panel-head"><h2>Status per PLTU</h2><div class="row"><p>Klik baris untuk detail · proyeksi pakai laju 30 hari terakhir</p><button class="btn ghost sm" id="tgt-edit" type="button">Ubah target Waiver</button><button class="btn ghost sm" id="btn-csv" hidden>Unduh CSV</button></div></div>
@@ -1131,6 +1167,6 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=202611301416"></script>
-<script src="app.js?v=202612071040"></script>
+<script src="app.js?v=202612071530"></script>
 </body>
 </html>

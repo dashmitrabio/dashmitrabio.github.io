@@ -1200,21 +1200,21 @@ function renderKendala(){
   if(L.contains(document.activeElement) && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){ S.deferIssues=true; return; }
   const M=S.M, fp=$('#flt-plant').value, fs=$('#flt-status').value, fc=$('#flt-cat').value;
   const open=[...L.querySelectorAll('details[open]')].map(d=>d.dataset.id);
-  let list=M.issues.filter(i=>(!fp||i.plant===fp)&&(!fc||i.cat===fc)&&(!fs||fuStatus(i)===fs));
+  let list=M.issues.filter(i=>(!fp||i.plant===fp)&&(!fc||i.cat===fc));
   const so={open:0,proses:1,selesai:2}, sv={critical:0,warning:1,info:2};
-  list.sort((a,b)=>so[fuStatus(a)]-so[fuStatus(b)]||sv[a.sev]-sv[b.sev]||b.end.localeCompare(a.end));
-  $('#issue-count').textContent=`${list.length} kendala · ${list.filter(i=>fuStatus(i)==='open').length} belum ditangani`;
+  list.sort((a,b)=>b.end.localeCompare(a.end)||sv[a.sev]-sv[b.sev]);
+  $('#issue-count').textContent=`${list.length} catatan kendala · sebagai informasi, tidak wajib ditindaklanjuti`;
   L.innerHTML=list.length?list.map(i=>{
     const fid=slug(i.id), fu=S.followups.get(fid)||{}, st=fu.status||'open';
     const acts=i.act&&i.act.length?i.act:(CATS[i.cat]?.act||[]);
     const when=i.end!==i.date?`${dLabel(i.date)} – ${dLabel(i.end)}`:dLabel(i.date);
-    return `<article class="issue"><div class="issue-h"><span class="pill ${st}">${ST_L[st]}</span><strong>${esc(i.plant)}${i.partner?' · '+esc(i.partner):''}</strong><span class="chip">${esc(CATS[i.cat]?.label||i.cat)}</span><span class="when">${esc(i.src)} · ${when}</span></div>
+    const ada=fu.tindak||fu.pesan;
+    return `<article class="issue"><div class="issue-h">${ada?'<span class="pill info">Ada catatan EPI</span>':''}<strong>${esc(i.plant)}${i.partner?' · '+esc(i.partner):''}</strong><span class="chip">${esc(CATS[i.cat]?.label||i.cat)}</span><span class="when">${esc(i.src)} · ${when}</span></div>
       ${i.title?`<p><strong>${esc(i.title)}</strong></p>`:''}<p style="color:var(--ink-2)">${esc(i.text)}${i.days>1?` <span class="hint">(${i.days} hari)</span>`:''}</p>
       ${fu.pesan?`<div class="fu-view"><strong>Pesan ke mitra:</strong> ${esc(fu.pesan)}</div>`:''}
-      <details data-id="${esc(i.id)}" ${open.includes(i.id)?'open':''}><summary>Rekomendasi mitigasi &amp; tindak lanjut</summary>
+      <details data-id="${esc(i.id)}" ${open.includes(i.id)?'open':''}><summary>Rekomendasi mitigasi &amp; catatan EPI (opsional)</summary>
         ${acts.length?`<ul>${acts.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
         <div class="fu" data-fid="${esc(fid)}" style="margin-top:10px">
-            <select aria-label="Status" data-k="status"><option value="open">Belum ditangani</option><option value="proses">Dalam penanganan</option><option value="selesai">Selesai</option></select>
             <input data-k="pic" placeholder="PIC & tenggat, mis. Febri · 15 Nov" maxlength="80" value="${esc(fu.pic||'')}">
             <textarea data-k="tindak" style="grid-column:1/-1" maxlength="600" placeholder="Tindak lanjut internal (hanya tim PLN EPI)">${esc(fu.tindak||'')}</textarea>
             ${i.partner?`<textarea data-k="pesan" style="grid-column:1/-1" maxlength="400" placeholder="Pesan untuk ${esc(i.partner)} (tampil di halaman mitra)">${esc(fu.pesan||'')}</textarea>`:''}
@@ -1222,11 +1222,11 @@ function renderKendala(){
       </details></article>`;
   }).join(''):'<p class="empty">Tidak ada kendala untuk filter ini.</p>';
   L.querySelectorAll('.fu').forEach(f=>{
-    const fu=S.followups.get(f.dataset.fid)||{}; f.querySelector('[data-k=status]').value=fu.status||'open';
+    const fu=S.followups.get(f.dataset.fid)||{};
     f.querySelector('[data-save]').onclick=async()=>{
       const g=k=>f.querySelector(`[data-k=${k}]`)?.value.trim()||'';
       const I=list.find(x=>slug(x.id)===f.dataset.fid); if(!I) return;
-      const row={issue_id:f.dataset.fid,status:f.querySelector('[data-k=status]').value,pic:g('pic')||null,tindak:g('tindak')||null,pesan:g('pesan')||null,judul:I.title||null,teks:I.text||null,kategori:I.cat,plant:I.plant,
+      const row={issue_id:f.dataset.fid,status:(S.followups.get(f.dataset.fid)||{}).status||'open',pic:g('pic')||null,tindak:g('tindak')||null,pesan:g('pesan')||null,judul:I.title||null,teks:I.text||null,kategori:I.cat,plant:I.plant,
         partner_id:I.partner?(S.pByKey.get(I.plant+'|'+I.partner)?.id||null):null,tanggal:I.date||null,tanggal_akhir:I.end||null,updated_by:S.uid,updated_at:nowIso()};
       const {error}=await S.sb.from('tindak_lanjut').upsert(row,{onConflict:'issue_id'});
       if(error){ toast(errMsg(error)); return; }
@@ -1256,14 +1256,14 @@ function openKendalaCat(cat,fp){
     <div class="lj-kpi kd-kpi"><div><span class="eyebrow">Hari kejadian</span><b>${tot}</b><small>${all.length} catatan</small></div>
       <div><span class="eyebrow">PLTU terdampak</span><b>${byP.length}</b><small>${byP[0]?'terbanyak '+esc(byP[0][0]):''}</small></div>
       <div><span class="eyebrow">Mitra terdampak</span><b>${byM.length}</b><small>${byM[0]?'terbanyak '+esc(byM[0][0].split(' · ')[0]):''}</small></div>
-      <div><span class="eyebrow">Belum ditangani</span><b style="color:var(--crit-ink)">${st.open}</b><small>${st.proses} dalam penanganan · ${st.selesai} selesai</small></div></div>
+      <div><span class="eyebrow">Rata-rata durasi</span><b>${all.length?f1(tot/all.length):'–'}</b><small>hari per catatan</small></div></div>
     <h3>Tren per bulan <span class="hint">(hari kejadian)</span></h3>
     <div class="pr-bars kd-mon">${ms.map(i=>`<div class="pr-b${i===M.curM?' cur':''}" title="${MONTHS_L[i]}: ${mon[i]} hari"><span class="v">${mon[i]||''}</span><i style="height:${mon[i]/mmx*100}%;background:var(--crit)"></i><span class="l">${MONTHS[i]}</span></div>`).join('')}</div>
     <div class="kd-2"><div><h3>Per PLTU</h3>${bars(byP,byP[0]?.[1])}</div><div><h3>Per mitra</h3>${bars(byM.slice(0,12),byM[0]?.[1])}${byM.length>12?`<p class="hint">+${byM.length-12} mitra lainnya</p>`:''}${!byM.length?'<p class="hint">Kendala tingkat PLTU (tidak terkait mitra tertentu).</p>':''}</div></div>
     <div class="kd-2"><div><h3>Sumber catatan</h3>${bars(bySrc,bySrc[0]?.[1])}</div><div><h3>Rekomendasi mitigasi umum</h3>${acts.length?`<ul class="kd-act">${acts.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'<p class="hint">—</p>'}</div></div>
     <h3>Catatan terbaru</h3>
-    <div class="tbl-wrap"><table class="kd-t"><thead><tr><th>Tanggal</th><th>PLTU · mitra</th><th>Keterangan</th><th>Status</th></tr></thead><tbody>${latest.map(i=>{ const s2=fuStatus(i); const w=i.end&&i.end!==i.date?`${dLabel(i.date)} – ${dLabel(i.end)}`:dLabel(i.date);
-      return `<tr><td class="num" style="white-space:nowrap">${w}${hari(i)>1?`<br><span class="hint">${hari(i)} hari</span>`:''}</td><td><strong>${esc(i.plant)}</strong>${i.partner?`<br><a class="mlink" data-mitra="${esc(i.partner)}" href="#">${esc(i.partner)}</a>`:''}</td><td>${i.title?`<b>${esc(i.title)}</b><br>`:''}<span style="color:var(--ink-2)">${esc(i.text||'')}</span><br><span class="hint">${esc(i.src||'')}</span></td><td><span class="pill ${s2}">${ST_L[s2]}</span></td></tr>`; }).join('')}</tbody></table></div>
+    <div class="tbl-wrap"><table class="kd-t"><thead><tr><th>Tanggal</th><th>PLTU · mitra</th><th>Keterangan</th></tr></thead><tbody>${latest.map(i=>{ const s2=fuStatus(i); const w=i.end&&i.end!==i.date?`${dLabel(i.date)} – ${dLabel(i.end)}`:dLabel(i.date);
+      return `<tr><td class="num" style="white-space:nowrap">${w}${hari(i)>1?`<br><span class="hint">${hari(i)} hari</span>`:''}</td><td><strong>${esc(i.plant)}</strong>${i.partner?`<br><a class="mlink" data-mitra="${esc(i.partner)}" href="#">${esc(i.partner)}</a>`:''}</td><td>${i.title?`<b>${esc(i.title)}</b><br>`:''}<span style="color:var(--ink-2)">${esc(i.text||'')}</span><br><span class="hint">${esc(i.src||'')}</span></td></tr>`; }).join('')}</tbody></table></div>
     ${all.length>latest.length?`<p class="hint">Menampilkan ${latest.length} dari ${all.length} catatan.</p>`:''}`;
   $('#kd-filter').onclick=()=>{ dlg.close(); $('#flt-cat').value=cat; $('#flt-cat').dispatchEvent(new Event('change')); renderKendala(); $('#issue-list').scrollIntoView({behavior:'smooth',block:'start'}); };
   $('#kd-close').onclick=()=>dlg.close();
@@ -1272,7 +1272,7 @@ function openKendalaCat(cat,fp){
 }
 function badges(){
   if(S.role!=='manager'||!S.M) return;
-  const nOpen=S.M.issues.filter(i=>fuStatus(i)==='open'&&i.sev!=='info').length;
+  const nOpen=0;
   const nReq=S.req.filter(r=>r.status==='menunggu').length;
   const set=(v,n)=>{const b=document.querySelector(`nav a[data-v="${v}"] .badge`); if(b){b.hidden=!n;b.textContent=n;}};
   set('kendala',nOpen); set('akses',nReq);
@@ -1805,8 +1805,8 @@ function renderIsu(){
   const U=ctx.umpan.map(u=>({id:u.issue_id,title:u.judul||'',text:u.teks||'',cat:u.kategori,date:u.tanggal||'',end:u.tanggal_akhir||u.tanggal||'',status:u.status||'open',pesan:u.pesan||'',partner:u.partner,plant:u.plant,src:String(u.issue_id).startsWith('mitra-')?'Laporan Anda':'Pemantauan PLN EPI'}));
   for(const p of ctx.partners) for(const [d,o] of ctx.series.get(pkey(p))||[]) if(o.src==='online'&&o.kendala&&o.kendala!=='none'){ const id=slug('mitra-'+p.id+'-'+d); if(!U.some(u=>u.id===id)) U.push({id,title:'',text:o.e.ket||'',cat:o.kendala,date:d,end:d,status:'open',pesan:'',partner:p.name,plant:p.plant,src:'Laporan Anda'}); }
   U.sort((a,b)=>String(b.end).localeCompare(String(a.end)));
-  $('#m-isu-count').textContent=`${U.length} catatan · ${U.filter(u=>u.status!=='selesai').length} masih terbuka`;
-  $('#m-isu').innerHTML=U.length?U.map(u=>`<article class="issue"><div class="issue-h"><span class="pill ${u.status}">${ST_L[u.status]||'Belum ditangani'}</span><span class="chip">${esc(CATS[u.cat]?.label||'')}</span>${ctx.partners.length>1?`<strong>${esc((u.partner||'')+(ctx.plants.length>1&&u.plant?' · '+u.plant:''))}</strong>`:''}<span class="when">${esc(u.src)}${u.date?' · '+(u.end&&u.end!==u.date?dLabel(u.date)+' – '+dLabel(u.end):dLabel(u.date)):''}</span></div>
+  $('#m-isu-count').textContent=`${U.length} catatan`;
+  $('#m-isu').innerHTML=U.length?U.map(u=>`<article class="issue"><div class="issue-h"><span class="chip">${esc(CATS[u.cat]?.label||'')}</span>${ctx.partners.length>1?`<strong>${esc((u.partner||'')+(ctx.plants.length>1&&u.plant?' · '+u.plant:''))}</strong>`:''}<span class="when">${esc(u.src)}${u.date?' · '+(u.end&&u.end!==u.date?dLabel(u.date)+' – '+dLabel(u.end):dLabel(u.date)):''}</span></div>
      ${u.title?`<p><strong>${esc(u.title)}</strong></p>`:''}${u.text?`<p style="color:var(--ink-2)">${esc(u.text)}</p>`:''}
      ${u.pesan?`<div class="fu-view"><strong>Tanggapan PLN EPI:</strong> ${esc(u.pesan)}</div>`:''}
      ${(CATS[u.cat]?.mitra||[]).length?`<details><summary>Saran langkah untuk Anda</summary><ul>${CATS[u.cat].mitra.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}</article>`).join('')

@@ -437,6 +437,7 @@ function renderNotSubmitted(){
     :`<tbody><tr><td class="empty">Semua mitra pada cakupan ini sudah input sampai ${dLong(h1)}.</td></tr></tbody>`;
   if(!$('#ns-kal-wrap').nextElementSibling?.classList.contains('ns-leg')) $('#ns-kal-wrap').insertAdjacentHTML('afterend','<div class="ns-leg" id="ns-leg"><span><i style="background:var(--good-bg);border:1px solid var(--good)"></i>Ada pasokan (angka = MT)</span><span><i style="background:var(--warn-bg);border:1px solid var(--warn)"></i>Lapor 0 MT (kendala)</span><span><i style="background:var(--crit-bg);border:1px solid var(--crit)"></i>✕ Belum ada laporan</span></div>');
   $('#ns-leg').hidden=NSV!=='kal';
+  { const th=$('#tbl-nskal thead'); if(th) requestAnimationFrame(()=>$('#ns-kal-wrap').style.setProperty('--nskh',(th.offsetHeight||41)+'px')); }
   // ---- salin daftar untuk grup WA ----
   $('#ns-copy').onclick=async()=>{ const by=new Map(); for(const c of pending) for(const x of c.late){ const a=by.get(x.p.plant)||[]; a.push(`• ${x.p.name} — ${x.last?'terakhir '+dLong(x.last):'belum pernah input'}`); by.set(x.p.plant,a); }
     const txt=`*Mitra belum update realisasi harian s/d ${dLong(h1)}*\n`+M.plants.filter(p=>by.has(p.name)).map(p=>`\n*PLTU ${p.name}*\n`+by.get(p.name).join('\n')).join('\n')+`\n\nMohon segera input di https://dashmitrabio.github.io\nTerima kasih. — PLN EPI Kalimantan`;

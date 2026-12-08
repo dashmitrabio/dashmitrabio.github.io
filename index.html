@@ -737,6 +737,22 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .kf-prev .box{border-radius:10px;padding:10px 12px;background:var(--info-bg);color:var(--info-ink)}
 .kf-prev .box.warn{background:var(--warn-bg);color:var(--warn-ink)}
 .kf [hidden]{display:none!important}
+
+/* kategori kendala: bisa diklik + rincian */
+#catbars .cb-row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(110px,40%) 1fr 44px;gap:8px;align-items:center;font-size:13px;width:100%;cursor:pointer;border-radius:8px;padding:2px 4px;margin:0 -4px}
+#catbars .cb-row:hover{background:var(--accent-soft)}
+#catbars .cb-row:focus-visible{outline:2px solid var(--accent)}
+#dlg-kd h3{font-size:14px;margin:18px 0 8px}
+.kd-kpi{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kd-mon{height:130px}
+.kd-2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.kd-b{display:grid;grid-template-columns:minmax(90px,170px) 1fr 34px 40px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.kd-b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kd-b i{display:block;height:12px;border-radius:6px;background:var(--crit);opacity:.75;min-width:2px}
+.kd-b b{text-align:right} .kd-b small{color:var(--muted);text-align:right}
+.kd-act{margin:0;padding-left:18px;font-size:13px;display:grid;gap:4px}
+.kd-t{font-size:13px;width:100%} .kd-t td{vertical-align:top}
+@media (max-width:640px){ .kd-2{grid-template-columns:1fr} .kd-kpi{grid-template-columns:1fr 1fr} }
 </style>
 </head>
 <body>
@@ -776,6 +792,10 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
     <div class="tbl-wrap"><table id="tbl-lj" class="lj-t"></table></div>
     <p class="hint" style="margin:10px 0 0">Laju = rata-rata MT per hari kalender (hari tanpa kiriman dihitung 0). Kebutuhan/hari = sisa target Waiver PLTU ÷ hari tersisa sampai 31 Desember. Tren 7 hari = 7 hari terakhir dibanding 7 hari sebelumnya.</p>
   </div>
+</dialog>
+<dialog id="dlg-kd" class="dlg dlg-laju" aria-label="Rincian kategori kendala">
+  <div class="pr-bar"><div><h2 style="font-size:18px;margin:0" id="kd-title">Kendala</h2><p class="hint" id="kd-sub" style="margin:2px 0 0"></p></div><div class="row"><button type="button" class="btn ghost sm" id="kd-filter">Tampilkan di daftar kendala</button><button type="button" class="btn ghost sm" id="kd-close">Tutup ✕</button></div></div>
+  <div class="lj-body" id="kd-body"></div>
 </dialog>
 <dialog id="dlg-profil" class="dlg dlg-profil" aria-label="Profil mitra">
   <div class="pr-bar"><span class="eyebrow">Profil mitra</span><button type="button" class="btn ghost sm" id="pr-close">Tutup ✕</button></div>
@@ -1203,6 +1223,6 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=202611301416"></script>
-<script src="app.js?v=202612081030"></script>
+<script src="app.js?v=202612081100"></script>
 </body>
 </html>

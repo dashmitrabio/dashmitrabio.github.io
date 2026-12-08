@@ -1234,7 +1234,41 @@ function renderKendala(){
   });
   const cnt={}; M.issues.filter(i=>!fp||i.plant===fp).forEach(i=>{cnt[i.cat]=(cnt[i.cat]||0)+(i.days||1);});
   const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]); const mx=Math.max(1,...Object.values(cnt));
-  $('#catbars').innerHTML=ks.length?ks.map(k=>`<div><span>${esc(CATS[k]?.label||k)}</span><i style="width:${cnt[k]/mx*100}%"></i><span class="num r">${cnt[k]}</span></div>`).join('')+'<p class="hint" style="margin:6px 0 0">Satuan: hari kejadian</p>':'<p class="empty">Belum ada data.</p>';
+  $('#catbars').innerHTML=ks.length?ks.map(k=>`<button type="button" class="cb-row" data-cat="${esc(k)}" title="Klik untuk rincian kendala ${esc(CATS[k]?.label||k)}"><span>${esc(CATS[k]?.label||k)}</span><i style="width:${cnt[k]/mx*100}%"></i><span class="num r">${cnt[k]} ›</span></button>`).join('')+'<p class="hint" style="margin:6px 0 0">Satuan: hari kejadian · klik kategori untuk rincian</p>':'<p class="empty">Belum ada data.</p>';
+  $('#catbars').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>openKendalaCat(b.dataset.cat,fp));
+}
+/* ---------- rincian satu kategori kendala ---------- */
+function openKendalaCat(cat,fp){
+  const M=S.M, dlg=$('#dlg-kd'); const lab=CATS[cat]?.label||cat;
+  const all=M.issues.filter(i=>i.cat===cat&&(!fp||i.plant===fp));
+  const hari=i=>i.days||1, sum=a=>a.reduce((x,i)=>x+hari(i),0);
+  const tot=sum(all); const st={open:0,proses:0,selesai:0}; all.forEach(i=>st[fuStatus(i)]++);
+  const grp=(key)=>{ const m=new Map(); for(const i of all){ const k=key(i); if(k==null) continue; m.set(k,(m.get(k)||0)+hari(i)); } return [...m.entries()].sort((a,b)=>b[1]-a[1]); };
+  const byP=grp(i=>i.plant), byM=grp(i=>i.partner?i.partner+' · '+i.plant:null), bySrc=grp(i=>i.src||'—');
+  const mon=new Array(12).fill(0); for(const i of all){ const d0=D(i.date), d1=D(i.end||i.date); for(let t=d0;t<=d1;t+=864e5){ const mi=new Date(t).getUTCMonth(); if(new Date(t).getUTCFullYear()===2026) mon[mi]++; } }
+  const ms=[]; for(let i=0;i<=M.curM;i++) ms.push(i); const mmx=Math.max(1,...ms.map(i=>mon[i]));
+  const bars=(rows,max)=>rows.length?rows.map(([k,v])=>`<div class="kd-b"><span title="${esc(k)}">${esc(k)}</span><i style="width:${v/(max||1)*100}%"></i><b class="num">${v}</b><small>${pct(v/(tot||1))}</small></div>`).join(''):'<p class="empty">—</p>';
+  const latest=all.slice().sort((a,b)=>(b.end||b.date).localeCompare(a.end||a.date)).slice(0,40);
+  const acts=CATS[cat]?.act||[];
+  $('#kd-title').textContent='Kendala: '+lab;
+  $('#kd-sub').textContent=`${fp?'PLTU '+fp:'Semua PLTU'} · ${all.length} catatan kendala · ${tot} hari kejadian`;
+  $('#kd-body').innerHTML=`
+    <div class="lj-kpi kd-kpi"><div><span class="eyebrow">Hari kejadian</span><b>${tot}</b><small>${all.length} catatan</small></div>
+      <div><span class="eyebrow">PLTU terdampak</span><b>${byP.length}</b><small>${byP[0]?'terbanyak '+esc(byP[0][0]):''}</small></div>
+      <div><span class="eyebrow">Mitra terdampak</span><b>${byM.length}</b><small>${byM[0]?'terbanyak '+esc(byM[0][0].split(' · ')[0]):''}</small></div>
+      <div><span class="eyebrow">Belum ditangani</span><b style="color:var(--crit-ink)">${st.open}</b><small>${st.proses} dalam penanganan · ${st.selesai} selesai</small></div></div>
+    <h3>Tren per bulan <span class="hint">(hari kejadian)</span></h3>
+    <div class="pr-bars kd-mon">${ms.map(i=>`<div class="pr-b${i===M.curM?' cur':''}" title="${MONTHS_L[i]}: ${mon[i]} hari"><span class="v">${mon[i]||''}</span><i style="height:${mon[i]/mmx*100}%;background:var(--crit)"></i><span class="l">${MONTHS[i]}</span></div>`).join('')}</div>
+    <div class="kd-2"><div><h3>Per PLTU</h3>${bars(byP,byP[0]?.[1])}</div><div><h3>Per mitra</h3>${bars(byM.slice(0,12),byM[0]?.[1])}${byM.length>12?`<p class="hint">+${byM.length-12} mitra lainnya</p>`:''}${!byM.length?'<p class="hint">Kendala tingkat PLTU (tidak terkait mitra tertentu).</p>':''}</div></div>
+    <div class="kd-2"><div><h3>Sumber catatan</h3>${bars(bySrc,bySrc[0]?.[1])}</div><div><h3>Rekomendasi mitigasi umum</h3>${acts.length?`<ul class="kd-act">${acts.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'<p class="hint">—</p>'}</div></div>
+    <h3>Catatan terbaru</h3>
+    <div class="tbl-wrap"><table class="kd-t"><thead><tr><th>Tanggal</th><th>PLTU · mitra</th><th>Keterangan</th><th>Status</th></tr></thead><tbody>${latest.map(i=>{ const s2=fuStatus(i); const w=i.end&&i.end!==i.date?`${dLabel(i.date)} – ${dLabel(i.end)}`:dLabel(i.date);
+      return `<tr><td class="num" style="white-space:nowrap">${w}${hari(i)>1?`<br><span class="hint">${hari(i)} hari</span>`:''}</td><td><strong>${esc(i.plant)}</strong>${i.partner?`<br><a class="mlink" data-mitra="${esc(i.partner)}" href="#">${esc(i.partner)}</a>`:''}</td><td>${i.title?`<b>${esc(i.title)}</b><br>`:''}<span style="color:var(--ink-2)">${esc(i.text||'')}</span><br><span class="hint">${esc(i.src||'')}</span></td><td><span class="pill ${s2}">${ST_L[s2]}</span></td></tr>`; }).join('')}</tbody></table></div>
+    ${all.length>latest.length?`<p class="hint">Menampilkan ${latest.length} dari ${all.length} catatan.</p>`:''}`;
+  $('#kd-filter').onclick=()=>{ dlg.close(); $('#flt-cat').value=cat; $('#flt-cat').dispatchEvent(new Event('change')); renderKendala(); $('#issue-list').scrollIntoView({behavior:'smooth',block:'start'}); };
+  $('#kd-close').onclick=()=>dlg.close();
+  if(!dlg.dataset.bd){ dlg.dataset.bd='1'; dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); }); }
+  if(!dlg.open) dlg.showModal(); $('#kd-body').scrollTop=0;
 }
 function badges(){
   if(S.role!=='manager'||!S.M) return;

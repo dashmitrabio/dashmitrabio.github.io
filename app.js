@@ -1278,7 +1278,7 @@ function renderSync(){
 function renderAkses(){
   renderSync();
   renderInduk();
-  renderKontrakBaru();
+  renderKontrakBaru(); try{ renderKontrakRevisi(); }catch(e){ console.error(e); }
   const M=S.M;
   const reqs=S.req.filter(r=>r.status!=='disetujui').sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
   $('#req-count').textContent=reqs.filter(r=>r.status==='menunggu').length+' menunggu';
@@ -1625,6 +1625,67 @@ function renderKontrakSaya(ctx){
     const {error}=await S.sb.from('kontrak_baru').upsert({user_id:S.uid,partner_id:pid,nomor,catatan:cat||null,status:'menunggu',alasan:null},{onConflict:'partner_id,nomor'});
     if(error){ e.textContent=errMsg(error); e.hidden=false; return; }
     $('#kt-nomor').value=''; $('#kt-cat').value=''; toast('Kontrak baru diajukan ke PLN EPI'); await reload(); };
+  renderKontrakFix(ctx);
+}
+/* ---------- mitra: perbaiki nomor kontrak / pindahkan laporan ---------- */
+function renderKontrakFix(ctx){
+  const f=$('#m-kf-form'); if(!f) return; f.hidden=!!S.preview; if(S.preview) return;
+  const KF=S.kf||(S.kf={mode:'ganti'});
+  const rowsAll=S.my.rows||[];
+  const psel=$('#kf-partner'); const cur=psel.value; psel.innerHTML=ctx.partners.map(p=>`<option value="${p.id}">${esc(p.plant)} · ${esc(p.name)}</option>`).join(''); if(cur&&[...psel.options].some(o=>o.value===cur)) psel.value=cur;
+  const draw=()=>{
+    const p=ctx.partners.find(x=>x.id===+psel.value); if(!p) return;
+    const xl=new Set(p.kontrak||[]), tam=(p.kontrak_tambahan||[]).filter(k=>!xl.has(k)), ks=kontrakOf(p);
+    const rows=rowsAll.filter(r=>r.partner_id===p.id&&r.sumber==='online');
+    const cnt=k=>rows.filter(r=>(r.kontrak||'')===k).length;
+    $('#kf-mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===KF.mode)));
+    f.querySelectorAll('[data-g]').forEach(x=>x.hidden=KF.mode!=='ganti'); f.querySelectorAll('[data-p]').forEach(x=>x.hidden=KF.mode!=='pindah');
+    $('#kf-desc').textContent=KF.mode==='ganti'?'Pakai ini bila nomor kontrak yang Anda daftarkan salah ketik. Nomor akan diganti dan semua laporan di nomor lama otomatis ikut pindah ke nomor yang benar.':'Pakai ini bila nomor kontraknya sudah benar, tetapi sebagian laporan harian terlanjur disimpan di kontrak lain (atau di laporan lama tanpa nomor). Pilih rentang tanggalnya, laporan akan dipindahkan.';
+    const prev=$('#kf-prev'); let ok=false;
+    if(KF.mode==='ganti'){
+      const ls=$('#kf-lama'); const lv=ls.value;
+      ls.innerHTML=tam.length?tam.map(k=>`<option value="${esc(k)}">${esc(k)} (${cnt(k)} laporan)</option>`).join(''):'<option value="">— tidak ada nomor yang bisa diganti —</option>';
+      if(lv&&tam.includes(lv)) ls.value=lv;
+      const lama=ls.value, baru=$('#kf-baru').value.trim().replace(/\s+/g,' ');
+      const kb=baru&&ks.find(k=>k!==lama&&kontrakKeys(k)[0]?.k===kontrakKeys(baru)[0]?.k);
+      prev.innerHTML=!tam.length?`<div class="box warn">Nomor kontrak PLTU ${esc(p.plant)} (${esc([...xl].join(', ')||'—')}) berasal dari data PLN EPI sehingga tidak bisa diganti dari sini. Bila laporan Anda masuk ke nomor yang salah, pilih <b>"Laporan masuk ke kontrak yang salah"</b>. Bila nomor di data EPI yang keliru, hubungi admin PLN EPI.</div>`
+        :baru?`<div class="box">Nomor <b class="mono">${esc(lama)}</b> akan diganti menjadi <b class="mono">${esc(kb||baru)}</b>${kb?' (nomor ini sudah terdaftar, keduanya digabung)':''}. <b>${cnt(lama)} laporan</b> ikut dipindahkan.</div>`:'';
+      ok=!!(tam.length&&lama&&baru&&/\d/.test(baru)&&!/[,;]/.test(baru)&&baru!==lama);
+    } else {
+      const hasLama=rows.some(r=>!r.kontrak); const opts=[...ks.map(k=>[k,k]),...(hasLama?[['','(laporan lama tanpa nomor)']]:[])];
+      const ds=$('#kf-dari'), ke=$('#kf-ke'); const dv=ds.value, kv=ke.value;
+      ds.innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)} · ${cnt(v)} laporan</option>`).join(''); if([...ds.options].some(o=>o.value===dv)) ds.value=dv;
+      ke.innerHTML=ks.filter(k=>k!==ds.value).map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('')||'<option value="">— butuh minimal 2 nomor kontrak —</option>'; if([...ke.options].some(o=>o.value===kv)) ke.value=kv;
+      if(!$('#kf-mulai').value){ const t=todayLocal(); $('#kf-mulai').value=t.slice(0,8)+'01'; $('#kf-sampai').value=t; }
+      const m=$('#kf-mulai').value, sp=$('#kf-sampai').value;
+      const sel=rows.filter(r=>(r.kontrak||'')===ds.value&&r.tanggal>=m&&r.tanggal<=sp);
+      const clash=sel.filter(r=>rows.some(x=>x.tanggal===r.tanggal&&(x.kontrak||'')===ke.value));
+      prev.innerHTML=!ke.value?`<div class="box warn">PLTU ini baru punya satu nomor kontrak. Ajukan kontrak lain dulu lewat form di atas.</div>`
+        :`<div class="box${clash.length||!sel.length?' warn':''}"><b>${sel.length} laporan</b> (${f1(sel.reduce((a,r)=>a+(+r.volume||0),0))} MT) dari <b class="mono">${esc(ds.value||'(tanpa nomor)')}</b> akan dipindah ke <b class="mono">${esc(ke.value)}</b>.${clash.length?`<br>⚠ ${clash.length} tanggal sudah punya laporan di kontrak tujuan (${clash.slice(0,6).map(r=>dLabel(r.tanggal)).join(', ')}${clash.length>6?', …':''}). Rapikan dulu tanggal tersebut di menu Lapor, atau persempit rentang tanggal.`:''}${!sel.length?'<br>Tidak ada laporan pada rentang ini.':''}</div>`;
+      ok=!!(ke.value&&sel.length&&!clash.length&&m&&sp&&sp>=m);
+    }
+    $('#kf-go').disabled=!ok;
+  };
+  $('#kf-mode').querySelectorAll('button').forEach(b=>b.onclick=()=>{ KF.mode=b.dataset.m; $('#kf-err').hidden=true; draw(); });
+  [psel,$('#kf-lama'),$('#kf-dari'),$('#kf-ke'),$('#kf-mulai'),$('#kf-sampai')].forEach(x=>x.onchange=draw); $('#kf-baru').oninput=draw;
+  f.onsubmit=async ev=>{ ev.preventDefault(); const e=$('#kf-err'); e.hidden=true; const btn=$('#kf-go');
+    if(btn.dataset.armed!=='1'){ btn.dataset.armed='1'; btn.textContent='Klik sekali lagi untuk konfirmasi'; setTimeout(()=>{ btn.dataset.armed=''; btn.textContent='Simpan perbaikan'; },6000); return; }
+    btn.dataset.armed=''; btn.textContent='Simpan perbaikan'; btn.disabled=true;
+    const pid=+psel.value; let res;
+    if(KF.mode==='ganti') res=await S.sb.rpc('ganti_nomor_kontrak',{p_partner:pid,p_lama:$('#kf-lama').value,p_baru:$('#kf-baru').value.trim()});
+    else res=await S.sb.rpc('pindah_laporan_kontrak',{p_partner:pid,p_dari:$('#kf-dari').value,p_ke:$('#kf-ke').value,p_mulai:$('#kf-mulai').value,p_sampai:$('#kf-sampai').value});
+    if(res.error){ e.textContent=errMsg(res.error); e.hidden=false; btn.disabled=false; return; }
+    const n=res.data?.dipindah??0;
+    try{ const k=KF.mode==='ganti'?$('#kf-baru').value.trim():$('#kf-ke').value; localStorage.setItem('rmk.k.'+pid,k); }catch(_){}
+    $('#kf-baru').value=''; toast(KF.mode==='ganti'?`Nomor kontrak diperbaiki · ${n} laporan ikut dipindah`:`${n} laporan dipindahkan ke kontrak ${$('#kf-ke').value}`); await reload(); };
+  draw();
+}
+function renderKontrakRevisi(){
+  const box=$('#kr-wrap'); if(!box) return; const list=(S.kr||[]).slice(0,30); box.hidden=!list.length; if(!list.length) return;
+  $('#tbl-kr').innerHTML=`<thead><tr><th>Waktu</th><th>PLTU · Mitra</th><th>Perubahan</th><th class="r">Laporan</th><th>Oleh</th></tr></thead><tbody>${list.map(x=>{ const p=S.pById.get(x.partner_id); const pr=(S.profiles||[]).find(z=>z.id===x.user_id);
+    return `<tr><td class="hint">${jam(Date.parse(x.created_at))}</td><td><strong>${esc(p?.name||'-')}</strong><br><span class="hint">PLTU ${esc(p?.plant||'-')}</span></td>
+      <td>${x.jenis==='ganti'?`Ganti nomor <span class="mono">${esc(x.lama)}</span> → <span class="mono">${esc(x.baru)}</span>`:`Pindah laporan <span class="mono">${esc(x.lama||'(tanpa nomor)')}</span> → <span class="mono">${esc(x.baru)}</span><br><span class="hint">${dLabel(x.mulai)} – ${dLabel(x.sampai)}</span>`}</td>
+      <td class="r num">${x.baris}</td><td class="hint">${esc(pr?.username||pr?.nama||'-')}</td></tr>`; }).join('')}</tbody>`;
 }
 function renderKontrakBaru(){
   const list=(S.kb||[]).filter(x=>x.status==='menunggu'); $('#kb-wrap').hidden=!list.length; if(!list.length) return;
@@ -1833,7 +1894,7 @@ async function fetchAll(table,select,orders){
   return out;
 }
 const must=async p=>{ const {data,error}=await p; if(error) throw error; return data; };
-async function loadKi(){ const [r,b]=await Promise.all([S.sb.from('kontrak_info').select('*'),S.sb.from('realisasi_bulanan').select('*')]); S.ki=new Map((r.error?[]:r.data||[]).map(x=>[x.partner_id+'|'+x.kontrak,x]));
+async function loadKi(){ const [r,b,kr]=await Promise.all([S.sb.from('kontrak_info').select('*'),S.sb.from('realisasi_bulanan').select('*'),S.sb.from('kontrak_revisi').select('*').order('created_at',{ascending:false}).limit(50)]); S.kr=kr.error?[]:(kr.data||[]); S.ki=new Map((r.error?[]:r.data||[]).map(x=>[x.partner_id+'|'+x.kontrak,x]));
   S.rb=b.error?[]:(b.data||[]); S.rbBy=new Map(); for(const x of S.rb){ const a=S.rbBy.get(x.partner_id)||new Array(12).fill(0); a[x.bulan-1]+=+x.volume||0; S.rbBy.set(x.partner_id,a); } }
 const rbOf=pid=>S.rbBy?.get(pid)||null;
 async function loadManager(){

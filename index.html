@@ -730,6 +730,13 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 .ns-kal tr.grp td:first-child{z-index:2}
 .ns-kal tbody tr:not(.grp):hover td:first-child{background:color-mix(in srgb,var(--accent-soft) 50%,var(--surface))}
 .ns-kal td{border-bottom:1px solid var(--line)}
+
+.kf .seg{margin:6px 0 4px;flex-wrap:wrap}
+.kf-desc{margin:4px 0 10px}
+.kf-prev{margin:6px 0 4px;font-size:13px}
+.kf-prev .box{border-radius:10px;padding:10px 12px;background:var(--info-bg);color:var(--info-ink)}
+.kf-prev .box.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.kf [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -878,6 +885,23 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
         </div>
         <div class="err" id="kt-err" hidden></div>
         <div class="row"><button class="btn ghost" type="submit">Ajukan ke PLN EPI</button><span class="hint">Setelah disetujui manager, nomor ini bisa dipilih di Lapor Harian dan volumenya dicatat terpisah.</span></div>
+      </form>
+      <form id="m-kf-form" class="entry kf" novalidate>
+        <span class="flabel">Perbaiki nomor kontrak / pindahkan laporan</span>
+        <div class="seg" id="kf-mode" role="tablist" aria-label="Jenis perbaikan"><button type="button" data-m="ganti">Nomor salah ketik</button><button type="button" data-m="pindah">Laporan masuk ke kontrak yang salah</button></div>
+        <p class="hint kf-desc" id="kf-desc"></p>
+        <div class="fields">
+          <div class="field"><label for="kf-partner">PLTU</label><select id="kf-partner"></select></div>
+          <div class="field" data-g><label for="kf-lama">Nomor yang salah</label><select id="kf-lama"></select></div>
+          <div class="field" data-g><label for="kf-baru">Nomor yang benar</label><input id="kf-baru" maxlength="80" autocomplete="off" placeholder="contoh: 0911.PJ"></div>
+          <div class="field" data-p hidden><label for="kf-dari">Dari kontrak</label><select id="kf-dari"></select></div>
+          <div class="field" data-p hidden><label for="kf-ke">Ke kontrak</label><select id="kf-ke"></select></div>
+          <div class="field" data-p hidden><label for="kf-mulai">Tanggal mulai</label><input type="date" id="kf-mulai"></div>
+          <div class="field" data-p hidden><label for="kf-sampai">Tanggal sampai</label><input type="date" id="kf-sampai"></div>
+        </div>
+        <div class="kf-prev" id="kf-prev"></div>
+        <div class="err" id="kf-err" hidden></div>
+        <div class="row"><button class="btn" type="submit" id="kf-go">Simpan perbaikan</button><span class="hint">Semua perubahan tercatat dan terlihat oleh PLN EPI.</span></div>
       </form>
     </div>
     <div class="panel" id="m-pic" hidden>
@@ -1126,6 +1150,7 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
     <div class="panel">
       <div class="panel-head"><h2>Permintaan akses</h2><p id="req-count"></p></div>
       <div class="tbl-wrap"><table id="tbl-req"></table></div>
+      <div id="kr-wrap" hidden style="margin-top:16px"><h3 style="margin:0 0 4px;font-size:15px">Riwayat perbaikan nomor kontrak oleh mitra</h3><p class="hint" style="margin:0 0 8px">30 perubahan terakhir: nomor kontrak yang diganti mitra dan laporan yang dipindahkan antarkontrak.</p><div class="tbl-wrap"><table id="tbl-kr"></table></div></div>
       <div id="kb-wrap" hidden style="margin-top:16px"><h3 style="margin:0 0 4px;font-size:15px">Permintaan kontrak baru</h3><p class="hint" style="margin:0 0 8px">Mitra eksisting mengajukan nomor kontrak tambahan di PLTU yang sama. Setelah disetujui, mitra bisa memilih kontrak ini saat melapor dan volumenya dicatat terpisah.</p><div class="tbl-wrap"><table id="tbl-kb"></table></div></div>
       <div id="orphan-wrap" hidden style="margin-top:16px"><h3 style="margin:0 0 4px;font-size:15px">Akun belum melengkapi pendaftaran</h3><p class="hint" style="margin:0 0 8px">Sudah membuat akun tetapi belum mengirim nama perusahaan &amp; PLTU. Minta mitra masuk lagi untuk melengkapi, atau hapus akunnya agar nama pengguna bisa dipakai ulang.</p><div class="tbl-wrap"><table id="tbl-orphan"></table></div></div>
     </div>
@@ -1178,6 +1203,6 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=202611301416"></script>
-<script src="app.js?v=202612080950"></script>
+<script src="app.js?v=202612081030"></script>
 </body>
 </html>

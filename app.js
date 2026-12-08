@@ -193,8 +193,8 @@ function buildIssues(M){
     g={id:'xls-'+slug(n.plant)+'-'+slug(n.partner||'pltu')+'-'+n.date,src:'Catatan Excel',plant:n.plant,partner:n.partner,date:n.date,end:n.date,days:1,cat:classify(n.text),text:n.text,sev:'info'};
     L.push(g);
   }
-  for(const P of M.plants) for(const a of P.alerts) if(a.sev==='critical'||a.sev==='warning')
-    L.push({id:a.id,src:'Peringatan sistem',plant:P.name,partner:a.partner||'',date:M.asOf,end:M.asOf,cat:a.rule==='pasif'?'armada':'kinerja',title:a.title,text:a.detail,act:a.act,sev:a.sev});
+  for(const P of M.plants) for(const a of P.alerts) if((a.sev==='critical'||a.sev==='warning')&&a.rule==='pasif') // peringatan kinerja vs target tidak dimasukkan sebagai kendala
+    L.push({id:a.id,src:'Peringatan sistem',plant:P.name,partner:a.partner||'',date:M.asOf,end:M.asOf,cat:'armada',title:a.title,text:a.detail,act:a.act,sev:a.sev});
   return L;
 }
 const fuOf = I => S.followups.get(slug(I.id))||{};
@@ -1189,7 +1189,7 @@ function resolveNames(root){ root.querySelectorAll('span[data-uid]').forEach(e=>
 /* ---------- manager: kendala ---------- */
 function initKendalaFilters(){
   $('#flt-plant').innerHTML='<option value="">Semua PLTU</option>'+S.M.plants.map(p=>`<option>${esc(p.name)}</option>`).join('');
-  $('#flt-cat').innerHTML='<option value="">Semua kategori</option>'+[...CAT_ORDER,'kinerja'].map(k=>`<option value="${k}">${esc(CATS[k].label)}</option>`).join('');
+  $('#flt-cat').innerHTML='<option value="">Semua kategori</option>'+[...CAT_ORDER].map(k=>`<option value="${k}">${esc(CATS[k].label)}</option>`).join('');
   ['#flt-plant','#flt-status','#flt-cat'].forEach(s=>$(s).onchange=renderKendala);
   const L=$('#issue-list');
   L.addEventListener('focusout',()=>setTimeout(()=>{ if(!L.contains(document.activeElement) && S.deferIssues){S.deferIssues=false;renderKendala();} },0));

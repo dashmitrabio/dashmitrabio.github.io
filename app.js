@@ -120,7 +120,12 @@ function build(){
     P.zero14=d14.filter(d=>!(P.byDate.get(d)>0)).length;
     P.target=(S.targets&&S.targets[P.name]>0)?S.targets[P.name]:P.targetXls;
     P.rem=rem; P.need=Math.max(0,P.target-P.akum)/rem;
-    P.proj=P.akum+P.r30*rem;
+    // Proyeksi 31 Des = realisasi s/d H-1 + sisa DO bulan berjalan + DO bulan-bulan berikutnya
+    { const t0=todayLocal(), h1=addDays(t0,-1); const cm=+h1.slice(5,7)-1;
+      let after=0, mtdH1=0; for(const [d,v] of P.byDate){ if(d>h1) after+=v; else if(+d.slice(5,7)-1===cm&&d.slice(0,4)==='2026') mtdH1+=v; }
+      P.akumH1=P.akum-after; P.h1=h1; P.mtdH1=mtdH1;
+      P.sisaDO=Math.max(0,(+(P.do?.[cm])||0)-mtdH1); let fut=0; for(let i=cm+1;i<12;i++) fut+=+(P.do?.[i])||0; P.doNext=fut;
+      P.proj=P.akumH1+P.sisaDO+fut; }
     P.status = P.akum>=P.target ? 'aman' : P.proj>=P.target ? 'aman' : P.proj>=0.9*P.target ? 'waspada' : 'kritis';
     let ld=null; for(const [d,v] of P.byDate) if(v>0 && (!ld||d>ld)) ld=d; P.lastDate=ld;
     P.mtd=m[curM]; P.doM=P.do[curM]||0; P.doPro=P.doM*dayOfM/dim;
@@ -153,7 +158,7 @@ function alertsFor(P,M){
       act:['Pertahankan laju pasokan dan jaga kapasitas stockpile PLTU','Gunakan kelebihan kapasitas mitra untuk uji coba jenis biomassa baru atau membantu PLTU lain']});
   } else if(P.status!=='aman'){
     A.push({sev:P.status==='kritis'?'critical':'warning',rule:'proj',title:`Proyeksi akhir tahun ${pct(P.proj/P.target)} dari target Waiver`,
-      detail:`Laju 30 hari ${f1(P.r30)} MT/hari, kebutuhan ${f1(P.need)} MT/hari selama ${P.rem} hari tersisa. Perkiraan kurang ${f0(P.target-P.proj)} MT pada 31 Des.`,
+      detail:`Realisasi s/d ${dLabel(P.h1)} ${f0(P.akumH1)} MT + sisa DO ${f0(P.sisaDO+P.doNext)} MT = proyeksi ${f0(P.proj)} MT. Perkiraan kurang ${f0(P.target-P.proj)} MT dari target Waiver pada 31 Des (laju 30 hari ${f1(P.r30)} MT/hari, kebutuhan ${f1(P.need)} MT/hari).`,
       act:[`Naikkan laju harian sebesar ${f1(P.need-P.r30)} MT/hari; bagi tambahan kuota ke mitra aktif sesuai kapasitas`,
         'Rapat percepatan dengan mitra minggu ini: konfirmasi kapasitas armada & stok tiap mitra',
         'Aktifkan kembali mitra pasif atau tunjuk mitra pengganti via SPK jangka pendek',
@@ -546,7 +551,7 @@ function renderRingkasan(){
      <span class="s">Butuh ${f0(need)} MT/hari agar Waiver tercapai (garis putus-putus)</span><span class="more-l">Rincian per PLTU &amp; mitra →</span></div>
    <div class="kpi"><div class="top">${ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<span class="delta ${cls(pp)}">${proj>=tg?'+':'−'}${f0(Math.abs(proj-tg))} MT</span></div>
      <span class="eyebrow">Proyeksi 31 Desember</span><span class="v num">${f0(proj)}<small>MT</small></span>
-     <div class="meter"><i style="width:${Math.min(100,pp*100)}%"></i></div><span class="s">${pct(pp)} dari Waiver · ${proj>=tg?'surplus':'kurang'} bila laju 30 hari bertahan</span></div>
+     <div class="meter"><i style="width:${Math.min(100,pp*100)}%"></i></div><span class="s">${pct(pp)} dari Waiver · realisasi s/d ${dLabel(ps[0]?.h1||M.asOf)} ${f0(ps.reduce((x,p)=>x+p.akumH1,0))} MT + sisa DO ${f0(ps.reduce((x,p)=>x+p.sisaDO+p.doNext,0))} MT</span></div>
    <div class="kpi"><div class="top">${ico('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>')}<span class="delta ${doM?cls(pm):'mid'}">${doM?pct(pm)+' prorata':'DO belum ada'}</span></div>
      <span class="eyebrow">${MONTHS_L[M.curM]} s/d tgl ${M.dayOfM}</span><span class="v num">${f0(mtd)}<small>MT</small></span>
      <div class="meter"><i style="width:${doM?Math.min(100,mtd/doM*100):0}%"></i></div><span class="s">${doM?`${pct(mtd/doM)} dari DO penuh ${f0(doM)} MT`:'Isi DO bulan ini di sheet Rekap'}</span></div>

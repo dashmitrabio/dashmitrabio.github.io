@@ -549,20 +549,22 @@ function renderRingkasan(){
      <span class="eyebrow">Laju 30 hari</span><span class="v num">${f0(r30)}<small>MT/hari</small></span>
      <svg class="spk" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="${needY}" y2="${needY}" stroke="var(--warn)" stroke-dasharray="2 2" stroke-width="1" vector-effect="non-scaling-stroke"/><polyline points="0,40 ${spkPts} 100,40" fill="color-mix(in srgb,var(--accent) 16%,transparent)" stroke="none"/><polyline points="${spkPts}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
      <span class="s">Butuh ${f0(need)} MT/hari agar Waiver tercapai (garis putus-putus)</span><span class="more-l">Rincian per PLTU &amp; mitra →</span></div>
-   <div class="kpi"><div class="top">${ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<span class="delta ${cls(pp)}">${proj>=tg?'+':'−'}${f0(Math.abs(proj-tg))} MT</span></div>
+   <div class="kpi kpi-click" id="kpi-proj" role="button" tabindex="0" title="Lihat rincian proyeksi per PLTU & mitra"><div class="top">${ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<span class="delta ${cls(pp)}">${proj>=tg?'+':'−'}${f0(Math.abs(proj-tg))} MT</span></div>
      <span class="eyebrow">Proyeksi 31 Desember</span><span class="v num">${f0(proj)}<small>MT</small></span>
-     <div class="meter"><i style="width:${Math.min(100,pp*100)}%"></i></div><span class="s">${pct(pp)} dari Waiver · realisasi s/d ${dLabel(ps[0]?.h1||M.asOf)} ${f0(ps.reduce((x,p)=>x+p.akumH1,0))} MT + sisa DO ${f0(ps.reduce((x,p)=>x+p.sisaDO+p.doNext,0))} MT</span></div>
-   <div class="kpi"><div class="top">${ico('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>')}<span class="delta ${doM?cls(pm):'mid'}">${doM?pct(pm)+' prorata':'DO belum ada'}</span></div>
+     <div class="meter"><i style="width:${Math.min(100,pp*100)}%"></i></div><span class="s">${pct(pp)} dari Waiver · realisasi s/d ${dLabel(ps[0]?.h1||M.asOf)} ${f0(ps.reduce((x,p)=>x+p.akumH1,0))} MT + sisa DO ${f0(ps.reduce((x,p)=>x+p.sisaDO+p.doNext,0))} MT</span><span class="more-l">Rincian per PLTU →</span></div>
+   <div class="kpi kpi-click" id="kpi-bulan" role="button" tabindex="0" title="Lihat rincian realisasi bulan ini vs DO"><div class="top">${ico('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>')}<span class="delta ${doM?cls(pm):'mid'}">${doM?pct(pm)+' prorata':'DO belum ada'}</span></div>
      <span class="eyebrow">${MONTHS_L[M.curM]} s/d tgl ${M.dayOfM}</span><span class="v num">${f0(mtd)}<small>MT</small></span>
      <div class="meter mtr2" title="Realisasi ${doM?pct(mtd/doM):'-'} · seharusnya ${pct(M.dayOfM/M.dim)} s/d tgl ${M.dayOfM}"><i style="width:${doM?Math.min(100,mtd/doM*100):0}%"></i><b style="left:${M.dayOfM/M.dim*100}%"></b></div>
      ${doM?`<div class="mtr2-l"><span><i class="a"></i>Tercapai <b>${pct(mtd/doM)}</b></span><span><i class="e"></i>Seharusnya <b>${pct(M.dayOfM/M.dim)}</b></span></div>
-     <span class="s">${mtd>=doPro?`▲ Lebih <b>${f0(mtd-doPro)} MT</b> dari target prorata ${f0(doPro)} MT`:`▼ Kurang <b>${f0(doPro-mtd)} MT</b> dari target prorata ${f0(doPro)} MT`} (${M.dayOfM}/${M.dim} hari) · DO penuh ${f0(doM)} MT</span>`:'<span class="s">Isi DO bulan ini di sheet Rekap</span>'}</div>
-   <div class="kpi"><div class="top">${ico('<path d="M3 21h18"/><path d="M5 21V10l5 3V8l5 3V4h4v17"/>')}<span class="delta ${cnt.kritis?'dn':cnt.waspada?'mid':'up'}">${cnt.kritis?cnt.kritis+' kritis':cnt.waspada?cnt.waspada+' waspada':'semua aman'}</span></div>
+     <span class="s">${mtd>=doPro?`▲ Lebih <b>${f0(mtd-doPro)} MT</b> dari target prorata ${f0(doPro)} MT`:`▼ Kurang <b>${f0(doPro-mtd)} MT</b> dari target prorata ${f0(doPro)} MT`} (${M.dayOfM}/${M.dim} hari) · DO penuh ${f0(doM)} MT</span>`:'<span class="s">Isi DO bulan ini di sheet Rekap</span>'}<span class="more-l">Rincian harian &amp; per PLTU →</span></div>
+   <div class="kpi kpi-click" id="kpi-status" role="button" tabindex="0" title="Lihat rincian status tiap PLTU"><div class="top">${ico('<path d="M3 21h18"/><path d="M5 21V10l5 3V8l5 3V4h4v17"/>')}<span class="delta ${cnt.kritis?'dn':cnt.waspada?'mid':'up'}">${cnt.kritis?cnt.kritis+' kritis':cnt.waspada?cnt.waspada+' waspada':'semua aman'}</span></div>
      <span class="eyebrow">Status ${ps.length} PLTU</span><span class="v num">${cnt.aman}<small>aman</small></span>
      <div class="seg"><i style="width:${cnt.aman/np*100}%;background:var(--good)"></i><i style="width:${cnt.waspada/np*100}%;background:var(--warn)"></i><i style="width:${cnt.kritis/np*100}%;background:var(--crit)"></i></div>
-     <div class="stt"><span class="pill aman">${cnt.aman} aman</span><span class="pill waspada">${cnt.waspada} waspada</span><span class="pill kritis">${cnt.kritis} kritis</span></div></div>`;
-  initLaju(); { const k=$('#kpi-laju'); if(k){ k.onclick=openLaju; k.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openLaju(); } }; } }
+     <div class="stt"><span class="pill aman">${cnt.aman} aman</span><span class="pill waspada">${cnt.waspada} waspada</span><span class="pill kritis">${cnt.kritis} kritis</span></div><span class="more-l">Lihat alasan tiap PLTU →</span></div>`;
+  initLaju(); initKpiDlg();
+  for(const [id,fn] of [['kpi-laju',openLaju],['kpi-proj',()=>openKpi('proj')],['kpi-bulan',()=>openKpi('bulan')],['kpi-status',()=>openKpi('status')]]){ const k=$('#'+id); if(k){ k.onclick=fn; k.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fn(); } }; } }
   if($('#dlg-laju').open) renderLaju();
+  if($('#dlg-kpi').open) renderKpiDlg();
   document.querySelectorAll('.rk-nav a').forEach(a=>a.onclick=e=>{ e.preventDefault(); document.getElementById(a.dataset.go)?.scrollIntoView({behavior:'smooth',block:'start'}); document.querySelectorAll('.rk-nav a').forEach(x=>x.classList.toggle('on',x===a)); });
   renderMap();
   const tot=Array.from({length:12},(_,i)=>ps.reduce((a,p)=>a+p.monthly[i],0));
@@ -932,6 +934,111 @@ function renderLaju(){
   $('#lj-sub').textContent=`${LJ.plant?'PLTU '+LJ.plant:'Seluruh PLTU'} · ${dLabel(days[0])} – ${dLabel(days[n-1])} · satuan MT/hari`;
 }
 function initLaju(){ if(S.ljInit) return; S.ljInit=true; $('#lj-close').onclick=()=>$('#dlg-laju').close(); $('#dlg-laju').addEventListener('click',e=>{ if(e.target===e.currentTarget) e.currentTarget.close(); }); }
+
+
+/* ---------- rincian kartu KPI: proyeksi, bulan berjalan, status ---------- */
+const KX={kind:'',plant:'',open:new Set()};
+function openKpi(kind){ KX.kind=kind; KX.open.clear(); KX.plant=''; renderKpiDlg(); const d=$('#dlg-kpi'); if(!d.open) d.showModal(); }
+function kxGoPlant(name){ $('#dlg-kpi').close(); S.plant=name; savePlant(); if(location.hash==='#pltu') renderPltu(); else location.hash='pltu'; }
+function renderKpiDlg(){
+  const M=S.M, ps=M.plants, b=$('#kx-body'); if(!M) return;
+  const cls=x=>x>=1?'up':x>=0.9?'mid':'dn';
+  const bar=(r,mk)=>`<div class="lj-bar kx-bar"><i class="${cls(r)}" style="width:${Math.min(100,r*100)}%"></i>${mk!=null?`<b style="left:${Math.min(100,mk*100)}%"></b>`:''}<span>${pct(r)}</span></div>`;
+  const tg=(p)=>`<button type="button" class="lj-tg" aria-expanded="${KX.open.has(p.name)}">${KX.open.has(p.name)?'▾':'▸'}</button>`;
+  const go=n=>`<button type="button" class="btn ghost sm kx-go" data-go="${esc(n)}" title="Buka halaman PLTU ${esc(n)}">Buka PLTU →</button>`;
+  let html='';
+  if(KX.kind==='proj'){
+    const h1=ps[0]?.h1||M.asOf, cm=+h1.slice(5,7)-1;
+    const T=k=>ps.reduce((a,p)=>a+(+p[k]||0),0);
+    const akH=T('akumH1'), sd=T('sisaDO'), dn=T('doNext'), pj=T('proj'), tgt=T('target'), mH=T('mtdH1');
+    $('#kx-title').textContent='Proyeksi realisasi 31 Desember';
+    $('#kx-sub').textContent=`Proyeksi = realisasi s/d ${dLong(h1)} + sisa DO ${MONTHS_L[cm]}${dn?' + DO bulan berikutnya':''} · satuan MT`;
+    const rows=ps.map(p=>({p,r:p.target?p.proj/p.target:1})).sort((a,b)=>a.r-b.r);
+    const mx=Math.max(1,...ps.map(p=>Math.max(p.proj,p.target)));
+    html=`<div class="lj-kpi">
+      <div><span class="eyebrow">Realisasi s/d ${dLabel(h1)}</span><b>${f0(akH)}</b><small>MT · ${pct(tgt?akH/tgt:0)} Waiver</small></div>
+      <div><span class="eyebrow">Sisa DO ${MONTHS_L[cm]}</span><b>${f0(sd)}</b><small>MT · DO ${f0(T('doM'))} − terkirim ${f0(mH)}</small></div>
+      <div><span class="eyebrow">DO bulan berikutnya</span><b>${f0(dn)}</b><small>MT</small></div>
+      <div><span class="eyebrow">Proyeksi 31 Des</span><b>${f0(pj)}</b><small>MT · <span class="delta ${cls(tgt?pj/tgt:1)}">${pct(tgt?pj/tgt:0)} Waiver</span></small></div>
+      <div><span class="eyebrow">Selisih ke Waiver</span><b>${pj>=tgt?'+':'−'}${f0(Math.abs(pj-tgt))}</b><small>MT · target ${f0(tgt)}</small></div></div>
+    <h3 class="kx-h">Komposisi proyeksi per PLTU <span class="hint">— garis hitam = target Waiver</span></h3>
+    <div class="kx-stk">${[...ps].sort((a,b)=>b.target-a.target).map(p=>`<div class="kx-sr" data-p="${esc(p.name)}" title="${esc(p.name)}: realisasi ${f0(p.akumH1)} + sisa DO ${f0(p.sisaDO+p.doNext)} = ${f0(p.proj)} MT · Waiver ${f0(p.target)} MT"><span class="n">${esc(p.name)}</span><div class="t"><i class="a" style="width:${p.akumH1/mx*100}%"></i><i class="s" style="width:${(p.sisaDO+p.doNext)/mx*100}%"></i><b style="left:${p.target/mx*100}%"></b></div><span class="v num">${pct(p.target?p.proj/p.target:1)}</span></div>`).join('')}</div>
+    <div class="legend"><span><i class="sw"></i>Realisasi s/d ${dLabel(h1)}</span><span><i class="sw" style="background:color-mix(in srgb,var(--accent) 30%,var(--surface))"></i>Sisa DO</span><span><i class="sw line" style="background:var(--ink)"></i>Target Waiver</span></div>
+    <h3 class="kx-h">Per PLTU <span class="hint">— klik baris untuk melihat kontribusi mitra</span></h3>
+    <div class="tbl-wrap"><table class="lj-t kx-t"><thead><tr><th>PLTU</th><th class="r">Waiver</th><th class="r">Realisasi s/d ${dLabel(h1)}</th><th class="r">Sisa DO ${MONTHS[cm]}</th>${dn?'<th class="r">DO berikutnya</th>':''}<th class="r">Proyeksi</th><th>% Waiver</th><th class="r">Selisih</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(({p,r})=>{ const op=KX.open.has(p.name);
+      let s=`<tr class="lj-p${op?' open':''}" data-p="${esc(p.name)}"><td>${tg(p)} <strong>${esc(p.name)}</strong></td><td class="r num">${f0(p.target)}</td><td class="r num">${f0(p.akumH1)}</td><td class="r num">${f0(p.sisaDO)}${p.do?.[cm]?`<br><span class="hint">DO ${f0(p.do[cm])}</span>`:'<br><span class="hint">DO belum ada</span>'}</td>${dn?`<td class="r num">${f0(p.doNext)}</td>`:''}<td class="r num"><b>${f0(p.proj)}</b></td><td>${bar(r)}</td><td class="r num ${p.proj>=p.target?'up-t':'dn-t'}">${p.proj>=p.target?'+':'−'}${f0(Math.abs(p.proj-p.target))}</td><td><span class="pill ${p.status}">${p.status}</span></td><td>${go(p.name)}</td></tr>`;
+      if(op){ const xs=[...p.partners.values()].filter(X=>X.ytd>0).sort((a,b)=>b.ytd-a.ytd); const tot=xs.reduce((a,X)=>a+X.ytd,0)||1;
+        const mt=X=>{ let v=0; for(const [d,q] of X.byDate) if(d<=h1&&+d.slice(5,7)-1===cm&&d.slice(0,4)==='2026') v+=q; return v; };
+        s+=xs.map(X=>`<tr class="lj-m"><td><a class="mlink" data-mitra="${esc(X.name)}" href="#">${esc(X.name)}</a></td><td></td><td class="r num">${f0(X.ytd)} <span class="hint">${pct(X.ytd/tot)}</span></td><td class="r num">${f0(mt(X))} <span class="hint">terkirim ${MONTHS[cm]}</span></td>${dn?'<td></td>':''}<td colspan="5" class="hint">${X.lastDate?'kirim terakhir '+dLabel(X.lastDate):''} · <span class="pill ${PSTAT_C[X.status]}">${PSTAT_L[X.status]}</span></td></tr>`).join('')
+          +`<tr class="lj-m"><td colspan="${dn?10:9}" class="hint">Realisasi mitra dari laporan harian (Apr–sekarang); Jan–Mar per PLTU dari Rekap.</td></tr>`; }
+      return s; }).join('')}</tbody></table></div>
+    <p class="hint kx-note">Status: <b>aman</b> bila proyeksi ≥ Waiver (atau Waiver sudah tercapai), <b>waspada</b> bila proyeksi 90–99%, <b>kritis</b> bila &lt; 90%. Proyeksi tidak memakai laju rata-rata; artinya sisa DO diasumsikan terkirim penuh.</p>`;
+  }
+  else if(KX.kind==='bulan'){
+    const sel=KX.plant?ps.filter(p=>p.name===KX.plant):ps;
+    const T=k=>sel.reduce((a,p)=>a+(+p[k]||0),0);
+    const mtd=T('mtd'), doM=T('doM'), doPro=T('doPro'), sisaH=M.dim-M.dayOfM, eF=M.dayOfM/M.dim;
+    const needM=sisaH>0?Math.max(0,doM-mtd)/sisaH:0;
+    const md=`2026-${String(M.curM+1).padStart(2,'0')}-`;
+    const days=Array.from({length:M.dim},(_,i)=>md+String(i+1).padStart(2,'0'));
+    const dv=days.map(d=>d>M.asOf?null:sel.reduce((a,p)=>a+(p.byDate.get(d)||0),0));
+    const rateM=M.dayOfM?mtd/M.dayOfM:0;
+    $('#kx-title').textContent=`Realisasi ${MONTHS_L[M.curM]} terhadap DO`;
+    $('#kx-sub').textContent=`${KX.plant?'PLTU '+KX.plant:'Seluruh PLTU'} · s/d ${dLong(M.asOf)} (hari ke-${M.dayOfM} dari ${M.dim}) · satuan MT`;
+    // grafik kumulatif
+    const W=900,H=220,pl=50,pr=10,pt=12,pb=24, iw=W-pl-pr, ih=H-pt-pb;
+    let c=0; const cum=dv.map(v=>v==null?null:(c+=v));
+    const mx=Math.max(1,doM,c)*1.08, x=i=>pl+(i+0.5)*iw/M.dim, y=v=>pt+ih-v/mx*ih, bw=iw/M.dim;
+    const dmx=Math.max(1,...dv.filter(v=>v!=null));
+    const ticks=[0,.25,.5,.75,1].map(f=>mx*f);
+    const chart=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kumulatif realisasi vs DO">
+      ${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end">${t>=1000?(t/1000).toFixed(1).replace('.',',')+'rb':Math.round(t)}</text>`).join('')}
+      ${dv.map((v,i)=>v==null?'':`<rect x="${pl+i*bw+bw*.18}" y="${pt+ih-(v/dmx)*ih*.35}" width="${bw*.64}" height="${(v/dmx)*ih*.35}" fill="color-mix(in srgb,var(--accent) 22%,transparent)"><title>${dLong(days[i])}: ${f1(v)} MT</title></rect>`).join('')}
+      ${doM?`<line x1="${x(0)-bw/2}" y1="${y(0)}" x2="${x(M.dim-1)+bw/2}" y2="${y(doM)}" stroke="var(--warn)" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-pr}" y="${y(doM)-6}" text-anchor="end" class="lj-nl">DO ${f0(doM)}</text>`:''}
+      ${sisaH>0&&doM?`<line x1="${x(M.dayOfM-1)}" y1="${y(c)}" x2="${x(M.dim-1)}" y2="${y(c+rateM*sisaH)}" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="2 3" opacity=".7"/>`:''}
+      <polyline points="${cum.map((v,i)=>v==null?'':`${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="3"/>
+      ${cum.map((v,i)=>v==null?'':`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="var(--accent)"><title>s/d ${dLabel(days[i])}: ${f0(v)} MT${doM?` · seharusnya ${f0(doM*(i+1)/M.dim)} MT`:''}</title></circle>`).join('')}
+      ${days.map((d,i)=>(i%3===0||i===M.dim-1)?`<text x="${x(i)}" y="${H-7}" text-anchor="middle">${i+1}</text>`:'').join('')}
+    </svg>`;
+    const pv=rateM*M.dim;
+    html=`<div class="lj-ctl"><select id="kx-plant" aria-label="Pilih PLTU"><option value="">Seluruh PLTU</option>${ps.map(p=>`<option ${p.name===KX.plant?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+    <div class="lj-kpi">
+      <div><span class="eyebrow">Realisasi s/d tgl ${M.dayOfM}</span><b>${f0(mtd)}</b><small>MT · ${f0(rateM)} MT/hari</small></div>
+      <div><span class="eyebrow">Tercapai vs seharusnya</span><b>${doM?pct(mtd/doM):'–'}</b><small>dari DO · seharusnya ${pct(eF)}</small></div>
+      <div><span class="eyebrow">Target prorata</span><b>${f0(doPro)}</b><small>MT · <span class="delta ${doPro?cls(mtd/doPro):'mid'}">${mtd>=doPro?'▲ +':'▼ −'}${f0(Math.abs(mtd-doPro))}</span></small></div>
+      <div><span class="eyebrow">Sisa DO bulan ini</span><b>${f0(Math.max(0,doM-mtd))}</b><small>MT · butuh ${f0(needM)} MT/hari (${sisaH} hari)</small></div>
+      <div><span class="eyebrow">Perkiraan akhir bulan</span><b>${f0(pv)}</b><small>MT pada laju sekarang · ${doM?pct(pv/doM)+' DO':''}</small></div></div>
+    <div class="lj-chart">${chart}</div>
+    <div class="legend"><span><i class="sw line" style="background:var(--accent)"></i>Kumulatif realisasi</span><span><i class="sw line" style="background:var(--warn)"></i>Jalur DO (prorata harian)</span><span><i class="sw" style="background:color-mix(in srgb,var(--accent) 22%,transparent)"></i>Pasokan harian</span><span><i class="sw line" style="background:var(--accent);opacity:.6"></i>Perkiraan pada laju sekarang</span></div>
+    <h3 class="kx-h">Per PLTU <span class="hint">— garis kuning = seharusnya ${pct(eF)} · klik baris untuk melihat mitra</span></h3>
+    <div class="tbl-wrap"><table class="lj-t kx-t"><thead><tr><th>PLTU</th><th class="r">DO ${MONTHS[M.curM]}</th><th class="r">Target prorata</th><th class="r">Realisasi</th><th>% dari DO</th><th class="r">vs prorata</th><th class="r">Sisa DO</th><th class="r">Butuh/hari</th><th></th></tr></thead><tbody>${[...sel].sort((a,b)=>(a.doPro?a.mtd/a.doPro:9)-(b.doPro?b.mtd/b.doPro:9)).map(p=>{ const op=KX.open.has(p.name)||!!KX.plant;
+      let s=`<tr class="lj-p${op?' open':''}" data-p="${esc(p.name)}"><td>${KX.plant?'':tg(p)} <strong>${esc(p.name)}</strong></td><td class="r num">${p.doM?f0(p.doM):'<span class="hint">belum ada</span>'}</td><td class="r num">${p.doM?f0(p.doPro):'–'}</td><td class="r num"><b>${f0(p.mtd)}</b></td><td>${p.doM?bar(p.mtd/p.doM,eF):'<span class="hint">–</span>'}</td><td class="r num ${p.mtd>=p.doPro?'up-t':'dn-t'}">${p.doM?(p.mtd>=p.doPro?'+':'−')+f0(Math.abs(p.mtd-p.doPro)):'–'}</td><td class="r num">${p.doM?f0(Math.max(0,p.doM-p.mtd)):'–'}</td><td class="r num">${p.doM&&sisaH?f1(Math.max(0,p.doM-p.mtd)/sisaH):'–'}</td><td>${go(p.name)}</td></tr>`;
+      if(op){ const xs=[...p.partners.values()].map(X=>{ let v=0,n=0; for(const [d,q] of X.byDate) if(d.startsWith(md)&&q>0){ v+=q; n++; } return {X,v,n}; }).filter(o=>o.v>0||o.X.status!=='nonaktif').sort((a,b)=>b.v-a.v);
+        s+=xs.map(o=>`<tr class="lj-m"><td><a class="mlink" data-mitra="${esc(o.X.name)}" href="#">${esc(o.X.name)}</a></td><td></td><td></td><td class="r num">${f0(o.v)}</td><td class="hint">${p.mtd?pct(o.v/p.mtd)+' porsi PLTU':''}</td><td colspan="3" class="hint">${o.n} hari kirim${o.X.lastDate?' · terakhir '+dLabel(o.X.lastDate):''}</td><td><span class="pill ${PSTAT_C[o.X.status]}">${PSTAT_L[o.X.status]}</span></td></tr>`).join('')||`<tr class="lj-m"><td colspan="9" class="hint">Belum ada pasokan bulan ini.</td></tr>`; }
+      return s; }).join('')}</tbody></table></div>
+    <p class="hint kx-note">Target prorata = DO bulan × hari berjalan ÷ jumlah hari bulan. Butuh/hari = sisa DO ÷ hari tersisa di bulan ini.</p>`;
+  }
+  else if(KX.kind==='status'){
+    $('#kx-title').textContent=`Status ${ps.length} PLTU`;
+    $('#kx-sub').textContent=`Berdasarkan proyeksi 31 Desember terhadap target Waiver · data s/d ${dLong(M.asOf)}`;
+    const grp=[['kritis','Kritis','proyeksi < 90% Waiver'],['waspada','Waspada','proyeksi 90–99% Waiver'],['aman','Aman','proyeksi ≥ Waiver']];
+    const sevL={critical:'kritis',warning:'waspada',info:'info',good:'aman'};
+    html=grp.map(([k,l,d])=>{ const L=ps.filter(p=>p.status===k).sort((a,b)=>a.proj/a.target-b.proj/b.target); if(!L.length) return `<h3 class="kx-h"><span class="pill ${k}">${l}</span> <span class="hint">0 PLTU · ${d}</span></h3>`;
+      return `<h3 class="kx-h"><span class="pill ${k}">${l}</span> <span class="hint">${L.length} PLTU · ${d}</span></h3><div class="kx-cards">${L.map(p=>{ const al=p.alerts.filter(a=>a.sev!=='good'); const act=p.plist.filter(x=>x.status==='aktif'||x.status==='melambat').length, pas=p.plist.filter(x=>x.status==='pasif').length;
+        return `<div class="kx-card ${k}"><div class="hd"><strong>${esc(p.name)}</strong>${go(p.name)}</div>
+          <div class="kx-mini"><div><span>Realisasi</span><b>${pct(p.target?p.akum/p.target:1)}</b><small>${f0(p.akum)} / ${f0(p.target)} MT</small></div><div><span>Proyeksi</span><b>${pct(p.target?p.proj/p.target:1)}</b><small>${p.proj>=p.target?'+':'−'}${f0(Math.abs(p.proj-p.target))} MT</small></div><div><span>${MONTHS[M.curM]} vs prorata</span><b>${p.doPro?pct(p.mtd/p.doPro):'–'}</b><small>${f0(p.mtd)} MT</small></div><div><span>Laju 30 hr</span><b>${f0(p.r30)}</b><small>butuh ${f0(p.need)}/hari</small></div></div>
+          ${bar(p.target?p.akum/p.target:1,p.target?Math.min(1,p.proj/p.target):null)}
+          <p class="hint" style="margin:4px 0 6px">${act} mitra aktif${pas?` · <b style="color:var(--crit-ink)">${pas} pasif</b>`:''}${p.lastDate?` · kirim terakhir ${dLabel(p.lastDate)}`:''}</p>
+          ${al.length?`<ul class="kx-al">${al.slice(0,6).map(a=>`<li class="${a.sev}"><span class="pill ${a.sev==='critical'?'kritis':a.sev==='warning'?'waspada':'info'}">${sevL[a.sev]}</span> <b>${esc(a.title)}</b><br><span class="hint">${esc(a.detail||'')}</span></li>`).join('')}${al.length>6?`<li class="hint">+${al.length-6} catatan lain di halaman PLTU</li>`:''}</ul>`:'<p class="hint" style="margin:0">Tidak ada peringatan.</p>'}</div>`; }).join('')}</div>`; }).join('')
+      +`<p class="hint kx-note">Batang: realisasi terhadap Waiver; garis kuning = posisi proyeksi 31 Des.</p>`;
+  }
+  b.innerHTML=html;
+  b.querySelectorAll('tr.lj-p').forEach(tr=>tr.onclick=e=>{ if(e.target.closest('a,.kx-go')||KX.plant) return; const k=tr.dataset.p; KX.open.has(k)?KX.open.delete(k):KX.open.add(k); renderKpiDlg(); });
+  b.querySelectorAll('.kx-go').forEach(x=>x.onclick=e=>{ e.stopPropagation(); kxGoPlant(x.dataset.go); });
+  b.querySelectorAll('.kx-sr').forEach(x=>x.onclick=()=>{ const k=x.dataset.p; KX.open.add(k); renderKpiDlg(); b.querySelector(`tr.lj-p[data-p="${CSS.escape(k)}"]`)?.scrollIntoView({block:'center',behavior:'smooth'}); });
+  const sp=$('#kx-plant'); if(sp) sp.onchange=e=>{ KX.plant=e.target.value; renderKpiDlg(); };
+}
+function initKpiDlg(){ if(S.kxInit) return; S.kxInit=true; $('#kx-close').onclick=()=>$('#dlg-kpi').close(); $('#dlg-kpi').addEventListener('click',e=>{ if(e.target===e.currentTarget) e.currentTarget.close(); }); }
 
 /* ---------- input tabel bulanan ---------- */
 const DOW=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];

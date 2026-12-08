@@ -803,7 +803,7 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
     <nav class="tabs" id="tabs" aria-label="Bagian dashboard"></nav>
   </div>
 </header>
-<div class="preview-bar" id="preview-bar" hidden><div class="wrap"><span id="preview-text"></span><button class="btn sm" type="button" id="preview-exit">Kembali ke tampilan manager</button></div></div>
+<div class="preview-bar" id="preview-bar" hidden><div class="wrap"><span id="preview-text"></span><button class="btn sm" type="button" id="preview-exit">Kembali ke tampilan admin</button></div></div>
 
 <dialog id="dlg-cari" class="dlg dlg-cari" aria-label="Cari mitra">
   <div class="cari-top"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -853,10 +853,10 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
           <div class="err" id="login-err" hidden></div>
           <div class="notice" id="login-msg" hidden></div>
           <div class="row"><button class="btn" type="submit" id="l-go">Masuk</button></div>
-          <p class="hint" style="margin:0">Belum punya akun? <a href="#" id="go-signup">Daftar akun baru</a>. Lupa password? Hubungi manager PLN EPI Kalimantan untuk direset.</p>
+          <p class="hint" style="margin:0">Belum punya akun? <a href="#" id="go-signup">Daftar akun baru</a>. Lupa password? Hubungi admin PLN EPI Kalimantan untuk direset.</p>
         </form>
         <form id="signup-form" class="entry" role="tabpanel" aria-labelledby="auth-up" novalidate hidden>
-          <p class="hint" style="margin:0">Cukup isi sekali. Tidak perlu email. Setelah dikirim, manager PLN EPI memverifikasi lalu Anda bisa langsung mengisi laporan.</p>
+          <p class="hint" style="margin:0">Cukup isi sekali. Tidak perlu email. Setelah dikirim, admin PLN EPI memverifikasi lalu Anda bisa langsung mengisi laporan.</p>
           <label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="s-staf" style="width:auto"> Saya staf PLN EPI (bukan mitra)</label>
           <div class="fields">
             <div class="field full" data-mitra><label for="s-co">Nama perusahaan</label><input id="s-co" maxlength="120" autocomplete="organization" placeholder="nama lengkap atau singkatan, contoh: PT Mitra Jaya Cemerlang"></div>
@@ -885,9 +885,9 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
         <div class="panel-head"><h2 id="daftar-title">Daftarkan akun mitra</h2></div>
         <div id="daftar-status"></div>
         <form id="reg-form" class="entry" novalidate>
-          <p class="hint" style="margin:0">Pilih nama perusahaan Anda lalu centang <strong>semua PLTU</strong> yang Anda pasok. Satu akun bisa melapor ke beberapa PLTU. Manager PLN EPI Kalimantan akan memverifikasi sebelum Anda bisa mengisi laporan harian.</p>
+          <p class="hint" style="margin:0">Pilih nama perusahaan Anda lalu centang <strong>semua PLTU</strong> yang Anda pasok. Satu akun bisa melapor ke beberapa PLTU. Admin PLN EPI Kalimantan akan memverifikasi sebelum Anda bisa mengisi laporan harian.</p>
           <div class="fields">
-            <div class="field full"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="r-staf" style="width:auto"> Saya staf PLN EPI (minta akses manager)</label></div>
+            <div class="field full"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="r-staf" style="width:auto"> Saya staf PLN EPI (minta akses admin)</label></div>
             <div class="field full" id="r-partner-wrap"><label for="r-partner">Perusahaan mitra</label><select id="r-partner"></select></div>
             <div class="field full" id="r-new-wrap" hidden><label for="r-new">Nama perusahaan</label><input id="r-new" maxlength="60" placeholder="contoh: PT ABC"><div id="r-mirip" class="notice" hidden aria-live="polite"></div></div>
             <div class="field full" id="r-plants-wrap"><span class="flabel">PLTU yang Anda pasok</span><div class="pick-list" id="r-plants" role="group" aria-label="PLTU yang Anda pasok"></div><span class="hint">Yang sudah tercentang adalah PLTU tempat perusahaan Anda tercatat. Centang PLTU lain bila Anda juga memasok ke sana.</span></div>
@@ -939,7 +939,7 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
           <div class="field full"><label for="kt-cat">Keterangan <span class="hint">(opsional)</span></label><input id="kt-cat" maxlength="300" placeholder="contoh: Kontrak tambahan volume Desember 2026"></div>
         </div>
         <div class="err" id="kt-err" hidden></div>
-        <div class="row"><button class="btn ghost" type="submit">Ajukan ke PLN EPI</button><span class="hint">Setelah disetujui manager, nomor ini bisa dipilih di Lapor Harian dan volumenya dicatat terpisah.</span></div>
+        <div class="row"><button class="btn ghost" type="submit">Ajukan ke PLN EPI</button><span class="hint">Setelah disetujui admin, nomor ini bisa dipilih di Lapor Harian dan volumenya dicatat terpisah.</span></div>
       </form>
       <form id="m-kf-form" class="entry kf" novalidate>
         <span class="flabel">Perbaiki nomor kontrak / pindahkan laporan</span>
@@ -1244,7 +1244,7 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
           </ol>
         </div>
         <div class="panel">
-          <div class="panel-head"><h3>Tim manager PLN EPI</h3><p>Akun dengan akses penuh</p></div>
+          <div class="panel-head"><h3>Tim admin PLN EPI</h3><p>Akun dengan akses penuh</p></div>
           <div class="tbl-wrap"><table id="tbl-staff"></table></div>
         </div>
       </div>
@@ -1258,6 +1258,6 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=202611301416"></script>
-<script src="app.js?v=202612081135"></script>
+<script src="app.js?v=202612081340"></script>
 </body>
 </html>

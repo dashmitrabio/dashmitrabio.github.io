@@ -524,7 +524,7 @@ function renderRingkasan(){
   const cnt={aman:0,waspada:0,kritis:0}; ps.forEach(p=>cnt[p.status]++);
   // ---- hero ----
   const hr=new Date().getHours(); const sapa=hr<11?'Selamat pagi':hr<15?'Selamat siang':hr<18?'Selamat sore':'Selamat malam';
-  const nm=(S.profile?.username&&!/^manager$/i.test(S.profile.username)?S.profile.username:(S.profile?.nama&&!/^manager$/i.test(S.profile.nama)?S.profile.nama:'')).split(' ')[0];
+  const nm=(S.profile?.username&&!/^(manager|admin)$/i.test(S.profile.username)?S.profile.username:(S.profile?.nama&&!/^(manager|admin)$/i.test(S.profile.nama)?S.profile.nama:'')).split(' ')[0];
   { const h=document.querySelector('header.top'); if(h&&getComputedStyle(h).position==='sticky') document.documentElement.style.setProperty('--nav-h',h.offsetHeight+'px'); }
   const doy=(D(M.asOf)-D('2026-01-01'))/864e5+1, yfr=Math.min(1,doy/365), pa=tg?akum/tg:0;
   const R=62, C=2*Math.PI*R;
@@ -1433,7 +1433,7 @@ function renderAkses(){
   $('#tbl-req').innerHTML=reqs.length?`<thead><tr><th>Akun</th><th>PIC / kontak</th><th>Diminta</th><th>Setujui sebagai</th><th></th></tr></thead><tbody>${reqs.map(r=>{
       const uid=r.user_id, pr=profOf(uid);
       const acct=`<td><strong>${esc(pr.username||'—')}</strong><br><span class="hint">${r.created_at?dLong(String(r.created_at).slice(0,10)):''}</span></td><td>${esc(r.pic||'-')}<br><span class="mono">${esc(r.hp||'')}</span></td>`;
-      if(r.staf) return `<tr class="acc-row" data-uid="${esc(uid)}">${acct}<td><strong>Akses staf / manager</strong><br><span class="hint">Melihat & mengelola semua data</span>${r.status==='ditolak'?'<br><span class="pill kritis">Ditolak</span>':''}</td><td><span class="hint">Hanya untuk staf PLN EPI</span></td><td style="white-space:nowrap"><button class="btn sm" data-ok type="button">Jadikan staf</button> <button class="btn danger sm" data-no type="button">${r.status==='ditolak'?'Hapus':'Tolak'}</button>${pr.role==='pending'?' <button class="btn danger sm" data-delacc type="button">Hapus akun</button>':''}</td></tr>`;
+      if(r.staf) return `<tr class="acc-row" data-uid="${esc(uid)}">${acct}<td><strong>Akses staf / admin</strong><br><span class="hint">Melihat & mengelola semua data</span>${r.status==='ditolak'?'<br><span class="pill kritis">Ditolak</span>':''}</td><td><span class="hint">Hanya untuk staf PLN EPI</span></td><td style="white-space:nowrap"><button class="btn sm" data-ok type="button">Jadikan staf</button> <button class="btn danger sm" data-no type="button">${r.status==='ditolak'?'Hapus':'Tolak'}</button>${pr.role==='pending'?' <button class="btn danger sm" data-delacc type="button">Hapus akun</button>':''}</td></tr>`;
       const cands=reqCands(r,uid);
       const have=[...new Set(S.akses.filter(a=>a.user_id===uid).map(a=>S.pById.get(a.partner_id)?.plant).filter(Boolean))];
       return `<tr class="acc-row" data-uid="${esc(uid)}">${acct}
@@ -1457,7 +1457,7 @@ function renderAkses(){
       run(async()=>{ const {error}=await S.sb.from('permintaan').update({status:'ditolak',alasan:'Tidak sesuai data mitra PLN EPI. Hubungi PIC PLN EPI Kalimantan.'}).eq('user_id',uid); if(error) throw error; },'Permintaan ditolak'); };
     if(r.staf){ tr.querySelector('[data-ok]').onclick=()=>run(async()=>{
         let {error}=await S.sb.from('profiles').update({role:'manager',nama:r.pic,hp:r.hp}).eq('id',uid); if(error) throw error;
-        ({error}=await S.sb.from('permintaan').update({status:'disetujui'}).eq('user_id',uid)); if(error) throw error; },'Ditambahkan sebagai staf manager'); return; }
+        ({error}=await S.sb.from('permintaan').update({status:'disetujui'}).eq('user_id',uid)); if(error) throw error; },'Ditambahkan sebagai staf admin'); return; }
     const cands=reqCands(r,uid);
     tr.querySelector('[data-ok]').onclick=()=>{ const pick=[...tr.querySelectorAll('.appr-row')].filter(d=>d.querySelector('[data-k=on]').checked).map(d=>{ const c=cands[+d.dataset.i], v=d.querySelector('[data-k=pa]').value; return {plant:c.plant,name:v==='__new'?String(r.partner_name||'').trim():v}; }).filter(x=>x.name);
       if(!pick.length){ toast('Centang minimal satu PLTU'); return; }
@@ -1898,7 +1898,7 @@ function renderMultiPlant(ctx){
   const r=S.my.req, st=$('#m-add-status');
   const linked=new Set(ctx.partners.map(pkey));
   const pend=r&&!r.staf&&r.status==='menunggu'&&(r.plants&&r.plants.length?r.plants:[r.plant]).some(p=>!ctx.plants.includes(p));
-  st.innerHTML=pend?`<div class="notice">Permintaan tambahan <strong>PLTU ${esc((r.plants&&r.plants.length?r.plants:[r.plant]).filter(p=>!ctx.plants.includes(p)).join(', '))}</strong> sedang menunggu persetujuan manager PLN EPI.</div>`
+  st.innerHTML=pend?`<div class="notice">Permintaan tambahan <strong>PLTU ${esc((r.plants&&r.plants.length?r.plants:[r.plant]).filter(p=>!ctx.plants.includes(p)).join(', '))}</strong> sedang menunggu persetujuan admin PLN EPI.</div>`
     :r&&r.status==='ditolak'?`<div class="notice warn">Permintaan PLTU ${esc(r.plant||'')} tidak disetujui. ${esc(r.alasan||'')}</div>`:'';
   const abox=$('#m-add-plants'); const co=ctx.partners[0]?.name||S.profile?.username||'';
   const mineP=new Set(ctx.plants); const reg=coPlants(co);
@@ -1931,7 +1931,7 @@ function renderDaftar(){
   const r=S.my.req, st=$('#daftar-status'), form=$('#reg-form');
   if(S.role==='dicabut'){ $('#daftar-title').textContent='Akses dicabut'; st.innerHTML='<div class="notice warn">Akses untuk akun ini telah dicabut oleh PLN EPI. Hubungi PIC PLN EPI Kalimantan bila perlu dibuka kembali.</div>'; form.hidden=true; return; }
   if(r&&r.status==='ditolak'){ $('#daftar-title').textContent='Permintaan ditolak'; st.innerHTML=`<div class="notice warn">${esc(r.alasan||'Permintaan tidak disetujui.')} Anda dapat memperbaiki data dan mengirim ulang.</div>`; }
-  else if(r&&r.status==='menunggu'){ $('#daftar-title').textContent='Menunggu persetujuan'; st.innerHTML=`<div class="notice">Permintaan untuk <strong>${esc(r.staf?'akses staf PLN EPI':r.partner_name)}</strong>${r.staf?'':` (PLTU ${esc((r.plants&&r.plants.length?r.plants:[r.plant]).join(', '))})`} sudah terkirim ${r.created_at?dLong(String(r.created_at).slice(0,10)):''}. Halaman akan terbuka otomatis setelah disetujui manager PLN EPI.</div>`; $('#r-submit').textContent='Perbarui permintaan'; }
+  else if(r&&r.status==='menunggu'){ $('#daftar-title').textContent='Menunggu persetujuan'; st.innerHTML=`<div class="notice">Permintaan untuk <strong>${esc(r.staf?'akses staf PLN EPI':r.partner_name)}</strong>${r.staf?'':` (PLTU ${esc((r.plants&&r.plants.length?r.plants:[r.plant]).join(', '))})`} sudah terkirim ${r.created_at?dLong(String(r.created_at).slice(0,10)):''}. Halaman akan terbuka otomatis setelah disetujui admin PLN EPI.</div>`; $('#r-submit').textContent='Perbarui permintaan'; }
   else if(r&&r.status==='disetujui'){ $('#daftar-title').textContent='Menyiapkan akses'; st.innerHTML='<div class="notice">Permintaan Anda sudah disetujui. Muat ulang halaman bila tampilan belum berubah.</div>'; }
   else { $('#daftar-title').textContent='Daftarkan akun mitra'; st.innerHTML=''; $('#r-submit').textContent='Kirim permintaan akses'; }
   form.hidden=false;
@@ -1992,13 +1992,13 @@ function applyRole(){
   if(key!==lastTabsKey){ lastTabsKey=key;
     $('#tabs').innerHTML=tabs.map(([v,l])=>`<a href="#${v}" data-v="${v}"><span class="ti" aria-hidden="true">${TAB_ICON[v]||''}</span><span class="tl">${esc(l)}</span><span class="ts" aria-hidden="true">${esc(TAB_SHORT[v]||l)}</span>${v==='kendala'||v==='akses'?'<span class="badge" hidden></span>':''}</a>`).join(''); }
   const chip=$('#role-chip');
-  if(isMgr()){ chip.textContent='Manager · akses penuh'; chip.hidden=false; }
+  if(isMgr()){ chip.textContent='Admin · akses penuh'; chip.hidden=false; }
   else { const c=mitraCtx(); if(c){ chip.textContent='Mitra · '+[...new Set(c.partners.map(p=>p.name))].join(', ')+(c.plants.length>1?` · ${c.plants.length} PLTU`:''); chip.hidden=false; } else chip.hidden=true; }
   $('#user-box').hidden=!S.uid; $('#user-email').textContent=S.profile?.username||S.email||'';
   const pb=$('#preview-bar'); pb.hidden=!S.preview;
   if(S.preview){ const r=profOf(S.preview); $('#preview-text').textContent=`Pratinjau: halaman ini persis seperti yang dilihat ${r.username||r.nama||'mitra'}.`; }
   $('#foot').textContent = isMgr()
-    ? 'Sumber: file “2026 REALISASI MITRA KALIMANTAN” (Rekap Jan–Mar, harian per mitra Apr–3 Nov 2026) ditambah laporan harian mitra. Target Waiver dapat diubah manager. Data hanya terbuka untuk akun yang login sesuai perannya.'
+    ? 'Sumber: file “2026 REALISASI MITRA KALIMANTAN” (Rekap Jan–Mar, harian per mitra Apr–3 Nov 2026) ditambah laporan harian mitra. Target Waiver dapat diubah admin. Data hanya terbuka untuk akun yang login sesuai perannya.'
     : 'Data pengiriman Anda bersumber dari pencatatan PLN EPI dan laporan harian Anda. Hubungi PIC PLN EPI Kalimantan bila ada selisih.';
 }
 function route(){
@@ -2127,7 +2127,7 @@ function initLogin(){
     const {error}=await S.sb.auth.signInWithPassword({email:toLoginEmail(nama),password:pw});
     if(!error){ location.hash=''; location.reload(); return; }
     if(/invalid/i.test(error.message)){ const {data:free}=await S.sb.rpc('nama_tersedia',{nama});
-      return fail(free===true?`Nama pengguna <strong>${esc(nama)}</strong> belum terdaftar. Periksa ejaannya, atau <a href="#">daftar akun baru</a>.`:'Password salah. Coba lagi, atau minta manager PLN EPI Kalimantan mereset password Anda.'); }
+      return fail(free===true?`Nama pengguna <strong>${esc(nama)}</strong> belum terdaftar. Periksa ejaannya, atau <a href="#">daftar akun baru</a>.`:'Password salah. Coba lagi, atau minta admin PLN EPI Kalimantan mereset password Anda.'); }
     fail(/rate|many/i.test(error.message)?'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.':esc(error.message)); };
 
   /* ---- daftar ---- */
@@ -2161,7 +2161,7 @@ function initLogin(){
       return fail(`Nama pengguna "${user}" sudah dipakai. Sudah pernah daftar? Gunakan tab Masuk. Kalau belum, pakai nama pengguna yang kami sarankan lalu klik Daftar lagi.`,'#s-user'); }
     const {data,error}=await S.sb.auth.signUp({email:toLoginEmail(user),password:pw,options:{data:{username:user,pic,hp}}});
     if(error) return fail(/registered|exists|duplicate/i.test(error.message)?'Nama pengguna sudah dipakai. Ganti nama pengguna lalu coba lagi.':/rate|many/i.test(error.message)?'Terlalu banyak pendaftaran dari jaringan ini. Tunggu beberapa menit lalu coba lagi.':'Pendaftaran gagal: '+error.message);
-    if(!data.session) return fail('Akun dibuat tetapi belum aktif. Hubungi manager PLN EPI Kalimantan.');
+    if(!data.session) return fail('Akun dibuat tetapi belum aktif. Hubungi admin PLN EPI Kalimantan.');
     busy(btn,true,'Mengirim permintaan…');
     const {error:e2}=await S.sb.from('permintaan').upsert({user_id:data.session.user.id,plant:staf?null:plants[0],plants,partner_name:staf?null:co,...pk,jenis,baru:false,staf,pic,hp,status:'menunggu',alasan:null},{onConflict:'user_id'});
     if(e2) console.error(e2);   // akun sudah ada; halaman berikut tetap menampilkan formulir permintaan

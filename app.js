@@ -628,6 +628,7 @@ function renderPltu(){
   const M=S.M, P=curPlant();
   $('#plant-pick').innerHTML=M.plants.map(p=>`<button type="button" aria-pressed="${p===P}" data-plant="${esc(p.name)}"><span class="dot" style="background:var(--${p.status==='aman'?'good':p.status==='waspada'?'warn':'crit'})"></span>${esc(p.name)}</button>`).join('');
   $('#plant-pick').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.plant=b.dataset.plant;savePlant();renderPltu();});
+  { const sel=$('#plant-pick [aria-pressed="true"]'), pk=$('#plant-pick'); if(sel&&pk.scrollWidth>pk.clientWidth) pk.scrollLeft=Math.max(0,sel.offsetLeft-pk.offsetLeft-12); }
   $('#pkpis').innerHTML=`
    <div class="kpi"><span class="eyebrow">Akumulasi 2026</span><span class="v num">${f0(P.akum)}<small>MT</small></span><span class="s">Target Waiver ${f0(P.target)} MT${P.target!==P.targetXls?' (diubah)':''}</span><div class="meter"><i style="width:${Math.min(100,P.akum/P.target*100)}%"></i></div></div>
    <div class="kpi"><span class="eyebrow">Capaian</span><span class="v num">${pct(P.akum/P.target)}<small>Waiver</small></span><span class="s">${P.akum>=P.target?`Lebih ${f0(P.akum-P.target)} MT dari target`:`Sisa ${f0(P.target-P.akum)} MT ke target Waiver`}</span></div>

@@ -867,6 +867,21 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
   .plant-pick::-webkit-scrollbar{display:none}
   .plant-pick button{flex:none;border-radius:999px;font-size:12.5px;padding:7px 12px;scroll-snap-align:start}
 }
+
+/* pilih sel tabel harian */
+#tbl-dm tbody td{cursor:cell}
+#tbl-dm thead th.mt,#tbl-dm thead tr.h2 th{cursor:pointer}
+#tbl-dm thead th.mt:hover{background:var(--accent-soft)}
+#tbl-dm.csel-on{user-select:none;-webkit-user-select:none}
+#tbl-dm tbody td.csel{background:color-mix(in srgb,var(--accent) 22%,var(--surface))!important;box-shadow:inset 0 0 0 0 var(--accent)}
+#tbl-dm td.csel-t{box-shadow:inset 0 2px 0 var(--accent)} #tbl-dm td.csel-b{box-shadow:inset 0 -2px 0 var(--accent)}
+#tbl-dm td.csel-t.csel-b{box-shadow:inset 0 2px 0 var(--accent),inset 0 -2px 0 var(--accent)}
+#tbl-dm td.csel-l{border-left:2px solid var(--accent)!important} #tbl-dm td.csel-r{border-right:2px solid var(--accent)!important}
+.csel-chip{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--surface);padding:8px 10px 8px 16px;border-radius:999px;box-shadow:0 12px 30px -10px rgba(0,0,0,.45);font-size:13px;white-space:nowrap}
+.csel-chip[hidden]{display:none}
+.csel-chip .btn{min-height:0;padding:5px 12px}
+.csel-chip .btn.ghost{color:var(--surface);border-color:color-mix(in srgb,var(--surface) 40%,transparent);background:transparent}
+@media (max-width:640px){ .csel-chip{bottom:calc(72px + env(safe-area-inset-bottom,0px))} }
 </style>
 </head>
 <body>
@@ -1154,7 +1169,7 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
       <div class="panel-head ym-head"><div><h2 id="dm-title">Realisasi harian per mitra</h2><p id="dm-sub"></p></div>
         <div class="row"><select id="dm-month" aria-label="Pilih bulan"></select><button class="btn ghost sm" type="button" id="dm-csv">Unduh CSV</button></div></div>
       <div class="tbl-wrap dm-wrap"><table id="tbl-dm"></table></div>
-      <p class="hint" style="margin:10px 0 0">MT per hari. <span class="dm-on">Angka hijau</span> = laporan online mitra, angka biasa = dari Excel, kosong = tidak ada pengiriman. Kolom kiri: total harian, akumulasi bulan, dan % terhadap DO. "lama" = laporan tanpa nomor kontrak.</p>
+      <p class="hint" style="margin:10px 0 0">MT per hari. <span class="dm-on">Angka hijau</span> = laporan online mitra, angka biasa = dari Excel, kosong = tidak ada pengiriman. Kolom kiri: total harian, akumulasi bulan, dan % terhadap DO. "lama" = laporan tanpa nomor kontrak. <b>Salin data:</b> klik &amp; seret pada sel (Shift+klik untuk memperluas), atau klik nama mitra untuk memilih satu kolom, lalu tekan Ctrl+C atau tombol Salin.</p>
     </div>
     <div class="panel" id="pf-panel">
       <div class="panel-head ym-head"><div><h2 id="pf-title">Performa pasokan per mitra</h2><p id="pf-sub"></p></div>
@@ -1341,6 +1356,6 @@ kbd{font:600 11px ui-monospace,monospace;border:1px solid var(--line);border-bot
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=202611301416"></script>
-<script src="app.js?v=202612231100"></script>
+<script src="app.js?v=202612231115"></script>
 </body>
 </html>

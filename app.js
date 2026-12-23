@@ -618,6 +618,7 @@ function renderDailyMatrix(P){
   $('#tbl-dm').innerHTML=`<thead><tr><th rowspan="${multi?2:1}">Tgl</th><th class="r tot" rowspan="${multi?2:1}">Total</th><th class="r" rowspan="${multi?2:1}">Akum.</th><th class="r sep" rowspan="${multi?2:1}">% DO</th>${h1}</tr>${multi?`<tr class="h2">${h2}</tr>`:''}</thead><tbody>${body}</tbody>
     <tfoot><tr><td>Total</td><td class="r num tot">${f1(cum)}</td><td class="r num">${f1(cum)}</td><td class="r num sep">${doM?Math.round(cum/doM*100)+'%':'—'}</td>${colTot.map((v,j)=>`<td class="r num${cols[j].g0?' g0':''}">${f1(v)}</td>`).join('')}</tr>
     <tr><td>Rata²/hari</td><td class="r num tot">${f1(cum/nDays)}</td><td colspan="2" class="hint sep" style="font-weight:400">${doM?`perlu ${f1(doM/days)}`:''}</td>${colTot.map((v,j)=>`<td class="r num${cols[j].g0?' g0':''}">${f1(v/nDays)}</td>`).join('')}</tr></tfoot>`;
+  cellSelect($('#tbl-dm')); $('#tbl-dm')._cselReset?.();
   $('#dm-csv').onclick=()=>{ const q=v=>`"${String(v).replace(/"/g,'""')}"`; const n=v=>String(Math.round(v*1000)/1000).replace('.',','); const SEP=';';
     const lines=[[`Tanggal`,...cols.map(C=>C.name+(C.full?' ('+C.full+')':C.sub?' ('+C.sub+')':'')),'Total','Akumulasi'].map(q).join(SEP)]; let c=0;
     for(const d of dates){ let t=0; const vs=cols.map(C=>{ const v=C.get(d); t+=v; return v?n(v):''; }); c+=t; lines.push([d.split('-').reverse().join('/'),...vs,t?n(t):'',n(c)].map(q).join(SEP)); }
@@ -936,6 +937,44 @@ function renderLaju(){
 }
 function initLaju(){ if(S.ljInit) return; S.ljInit=true; $('#lj-close').onclick=()=>$('#dlg-laju').close(); $('#dlg-laju').addEventListener('click',e=>{ if(e.target===e.currentTarget) e.currentTarget.close(); }); }
 
+
+
+/* ---------- pilih & salin sel seperti spreadsheet (tabel harian per mitra) ---------- */
+function cellSelect(tbl){
+  if(!tbl||tbl.dataset.csel) return; tbl.dataset.csel='1';
+  const st={a:null,b:null,drag:false};
+  let chip=document.getElementById('csel-chip');
+  if(!chip){ chip=document.createElement('div'); chip.id='csel-chip'; chip.className='csel-chip'; chip.hidden=true; document.body.appendChild(chip); }
+  const rows=()=>[...tbl.tBodies[0]?.rows||[]];
+  const cellAt=(r,c)=>rows()[r]?.cells[c];
+  const pos=td=>({r:td.parentElement.sectionRowIndex,c:td.cellIndex});
+  const rect=()=>{ if(!st.a||!st.b) return null; return {r0:Math.min(st.a.r,st.b.r),r1:Math.max(st.a.r,st.b.r),c0:Math.min(st.a.c,st.b.c),c1:Math.max(st.a.c,st.b.c)}; };
+  const clear=()=>{ tbl.querySelectorAll('td.csel').forEach(x=>x.classList.remove('csel','csel-t','csel-b','csel-l','csel-r')); tbl.classList.remove('csel-on'); chip.hidden=true; };
+  const num=s=>{ s=String(s||'').trim(); if(!s||/%/.test(s)) return null; const v=parseFloat(s.replace(/\./g,'').replace(',','.')); return isFinite(v)?v:null; };
+  const paint=()=>{ tbl.querySelectorAll('td.csel').forEach(x=>x.classList.remove('csel','csel-t','csel-b','csel-l','csel-r')); const R=rect(); if(!R){ chip.hidden=true; return; }
+    let n=0,sum=0,cnt=0;
+    for(let r=R.r0;r<=R.r1;r++) for(let c=R.c0;c<=R.c1;c++){ const td=cellAt(r,c); if(!td) continue; td.classList.add('csel'); if(r===R.r0) td.classList.add('csel-t'); if(r===R.r1) td.classList.add('csel-b'); if(c===R.c0) td.classList.add('csel-l'); if(c===R.c1) td.classList.add('csel-r'); n++; const v=num(td.textContent); if(v!=null){ sum+=v; cnt++; } }
+    tbl.classList.add('csel-on');
+    chip.innerHTML=`<span><b>${n}</b> sel${cnt?` · jumlah <b>${f1(sum)}</b> MT · rata² ${f1(sum/cnt)}`:''}</span><button type="button" class="btn sm" data-copy>Salin</button><button type="button" class="btn ghost sm" data-x aria-label="Batal pilih">✕</button>`;
+    chip.hidden=false;
+    chip.querySelector('[data-copy]').onclick=()=>copy(); chip.querySelector('[data-x]').onclick=()=>{ st.a=st.b=null; clear(); }; };
+  const text=()=>{ const R=rect(); if(!R) return ''; const L=[]; for(let r=R.r0;r<=R.r1;r++){ const a=[]; for(let c=R.c0;c<=R.c1;c++){ const td=cellAt(r,c); a.push(td?td.textContent.replace(/\s+/g,' ').trim():''); } L.push(a.join('\t')); } return L.join('\r\n'); };
+  const copy=async()=>{ const t=text(); if(!t) return; try{ await navigator.clipboard.writeText(t); }catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } toast?.('Disalin — tempel di Excel/WA dengan Ctrl+V'); };
+  tbl.addEventListener('mousedown',e=>{ if(e.button!==0) return; const td=e.target.closest('tbody td'); if(!td||!tbl.contains(td)) return;
+    e.preventDefault(); window.getSelection()?.removeAllRanges(); const p=pos(td);
+    if(e.shiftKey&&st.a) st.b=p; else { st.a=p; st.b=p; } st.drag=true; paint(); });
+  tbl.addEventListener('mouseover',e=>{ if(!st.drag) return; const td=e.target.closest('tbody td'); if(!td) return; st.b=pos(td); paint(); });
+  document.addEventListener('mouseup',()=>{ st.drag=false; });
+  // klik judul kolom mitra = pilih seluruh kolom sampai hari ini
+  tbl.addEventListener('click',e=>{ const th=e.target.closest('thead th'); if(!th) return; const hr=th.parentElement, rs=[...tbl.tHead.rows];
+    let c0,c1; if(hr===rs[0]){ let c=0; for(const x of hr.cells){ const w=x.colSpan||1; if(x===th){ c0=c; c1=c+w-1; break; } c+=w; } }
+    else { const lead=[...rs[0].cells].filter(x=>x.rowSpan>1).length; c0=c1=lead+th.cellIndex; }
+    if(c0==null) return; const R=rows(); let last=R.length-1; while(last>0&&R[last].classList.contains('fut')) last--;
+    st.a={r:0,c:c0}; st.b={r:last,c:c1}; paint(); });
+  document.addEventListener('keydown',e=>{ if(!st.a||chip.hidden) return; if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'){ const s=window.getSelection(); if(s&&String(s).trim()&&!tbl.contains(s.anchorNode)) return; e.preventDefault(); copy(); } else if(e.key==='Escape'){ st.a=st.b=null; clear(); } });
+  document.addEventListener('mousedown',e=>{ if(!st.a||tbl.contains(e.target)||chip.contains(e.target)) return; st.a=st.b=null; clear(); });
+  tbl._cselReset=()=>{ st.a=st.b=null; clear(); };
+}
 
 /* ---------- rincian kartu KPI: proyeksi, bulan berjalan, status ---------- */
 const KX={kind:'',plant:'',open:new Set()};
